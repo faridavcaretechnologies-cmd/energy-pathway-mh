@@ -12,12 +12,26 @@ const Sidebar = ({ isOpen, levels, gdpCase, scenarioKey, changedCount, onLeverCh
           <p className="sidebar_title">GDP</p>
           <div className="sidebar_panel">
             <p className="mb-[8px] text-[11px] font-semibold text-[#5F6F7A]">Growth of economy</p>
-            <div className="segment_group grid-cols-2">
-              {[{ key: "medium", level: 1 }, { key: "high", level: 2 }].map((item) => (
-                <button key={item.key} type="button" onClick={() => onGdpChange(item.key)} className={`segment_button ${gdpCase === item.key ? "segment_button_active" : ""}`}>{item.level}</button>
+            <div className="segment_group grid-cols-4">
+              {[1, 2, 3, 4].map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  onClick={() => onGdpChange(level)}
+                  className={`segment_button ${Number(gdpCase) === level ? "segment_button_active" : ""}`}
+                >
+                  {level}
+                </button>
               ))}
             </div>
-            <p className="mt-[8px] text-[12px] text-[#5F6F7A]">{gdpCase === "high" ? "Level 2: high growth path" : "Level 1: medium growth path"}</p>
+            <p className="mt-[8px] text-[12px] text-[#5F6F7A]">
+              {{
+                1: "Level 1: 10% GDP growth path",
+                2: "Level 2: 8% GDP growth path",
+                3: "Level 3: 6% GDP growth path",
+                4: "Level 4: 4% GDP growth path"
+              }[gdpCase] || `Level ${gdpCase}: GDP growth path`}
+            </p>
           </div>
         </div>
         <div className="sidebar_section">

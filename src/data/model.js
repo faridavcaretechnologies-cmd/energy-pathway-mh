@@ -4,9 +4,11 @@ const SECTORS = ["Industry", "Transport", "Buildings", "Agriculture", "Cooking"]
 const RAMP = YEARS.map((year) => (year - 2021) / 29);
 const LAST = YEARS.length - 1;
 const sum = (list) => list.reduce((total, value) => total + value, 0);
-export const gdpFactor = (gdpCase) => {
+export const gdpFactor = (gdpCase = 4) => {
   const factors = [1];
-  GDP_STEPS.forEach((steps, k) => factors.push(factors[k] * Math.pow((1 + GDP_GROWTH[gdpCase][k]) / (1 + GDP_GROWTH.high[k]), steps)));
+  const rates = GDP_GROWTH[gdpCase] || GDP_GROWTH[4] || GDP_GROWTH.high;
+  const baseRates = GDP_GROWTH[1] || GDP_GROWTH.high;
+  GDP_STEPS.forEach((steps, k) => factors.push(factors[k] * Math.pow((1 + rates[k]) / (1 + baseRates[k]), steps)));
   return factors;
 };
 export const gdpSeries = (gdpCase) => {
@@ -66,7 +68,7 @@ const runRaw = (levels, gdpCase) => {
 };
 const calibration = runRaw(levelsFor("bau"), "high").rawEmissions.map((value, i) => BASE.emis[i] / value);
 const electricityMap = { Industry: "Industry", Residential: "Buildings", Commercial: "Buildings", Agriculture: "Agriculture", Others: "Transport" };
-export const runModel = (levels, gdpCase = "high") => {
+export const runModel = (levels, gdpCase = 4) => {
   const result = runRaw(levels, gdpCase);
   const emissions = result.rawEmissions.map((value, i) => value * calibration[i]);
   const cleanBase = YEARS.map((_, i) => sum(Object.values(BASE.cleanSrc).map((series) => series[i])));
@@ -119,7 +121,7 @@ const costCategories = (levels) => {
   };
 };
 const costScale = 35232 / sum(Object.values(costCategories(levelsFor("saved"))));
-export const runCosts = (levels, gdpCase = "high") => {
+export const runCosts = (levels, gdpCase = 4) => {
   const categories = Object.fromEntries(Object.entries(costCategories(levels)).map(([key, value]) => [key, value * costScale]));
   const total = sum(Object.values(categories));
   return { categories, total, gdpShare: ((total / 35232) * 1.04 * sum(BASE.gdp)) / sum(gdpSeries(gdpCase)) };

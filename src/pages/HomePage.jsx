@@ -10,8 +10,8 @@ import { YEARS } from "../data/baseData";
 
 // In dev, src/setupProxy.js forwards this to http://82.112.234.108:3006
 const API_URL = "/api/energy-demand";
-// GDP scenarios: 2 = medium growth, 4 = high growth
-const GDP_SCENARIO_ID = { medium: 2, high: 4 };
+// GDP scenarios: 1 = 10%, 2 = 8%, 3 = 6%, 4 = 4%
+const GDP_SCENARIO_ID = { 1: 1, 2: 2, 3: 3, 4: 4, medium: 2, high: 4 };
 const DEBOUNCE_MS = 300;
 const TIMEOUT_MS = 20000;
 const BAU_LEVELS = levelsFor("bau");
@@ -21,7 +21,7 @@ const isDesktop = () => typeof window !== "undefined" && window.innerWidth >= 10
 // Request body matching http://82.112.234.108:3006/api/energy-demand
 const buildBody = (levels, gdpCase) => {
   return {
-    scenario: GDP_SCENARIO_ID[gdpCase] || 4,
+    scenario: GDP_SCENARIO_ID[gdpCase] || Number(gdpCase) || 4,
     level: 0,
     levels: {
       passengerDemand: levels[34] ?? 4,
@@ -178,7 +178,7 @@ const HomePage = () => {
   const [activeTab, setActiveTab] = useState("demand");
   const [sidebarOpen, setSidebarOpen] = useState(isDesktop);
   const [levels, setLevels] = useState(() => levelsFor("bau"));
-  const [gdpCase, setGdpCase] = useState("high");
+  const [gdpCase, setGdpCase] = useState(4);
   const [apiData, setApiData] = useState(null);
   const [apiBau, setApiBau] = useState(null);
   const [status, setStatus] = useState("loading");
