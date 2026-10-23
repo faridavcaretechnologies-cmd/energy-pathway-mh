@@ -10,6 +10,7 @@ import { YEARS } from "../data/baseData";
 
 // In dev, src/setupProxy.js forwards this to http://82.112.234.108:3006
 const API_URL = "/api/energy-demand";
+const INDUSTRY_API_URL = "/api/industry";
 // GDP scenarios: 1 = 10%, 2 = 8%, 3 = 6%, 4 = 4%
 const GDP_SCENARIO_ID = { 1: 1, 2: 2, 3: 3, 4: 4, medium: 2, high: 4 };
 const DEBOUNCE_MS = 300;
@@ -30,9 +31,23 @@ const buildBody = (levels, gdpCase) => {
       fuelShare: levels[37] ?? 2,
       freightDemand: levels[39] ?? 4,
       freightMode: levels[40] ?? 2,
-      industryEfficiency: levels[46] ?? 3,
+      industryEfficiency: levels[46] ?? 2,
       agricultureFuelMix: levels[52] ?? 2,
       cookingFuelMix: levels[49] ?? 2
+    }
+  };
+};
+
+// Request body matching http://82.112.234.108:3006/api/industry
+const buildIndustryBody = (levels, gdpCase) => {
+  return {
+    scenario: GDP_SCENARIO_ID[gdpCase] || Number(gdpCase) || 4,
+    level: 0,
+    levels: {
+      industryProduction: levels[43] ?? 4,
+      industryEfficiency: levels[46] ?? 2,
+      industryFuelMix: levels[47] ?? 2,
+      industryTechnologyMix: levels[48] ?? 2
     }
   };
 };
@@ -43,8 +58,25 @@ const applyApi = (local, api) => {
   const rawRows = Array.isArray(api.data) ? api.data : (api.series || (api.data && api.data.series) || null);
   if (!rawRows || !rawRows.length) return local;
 
+  const rawIndRows = api.industryData && Array.isArray(api.industryData.data) ? api.industryData.data : null;
+
+  const getIndustryVal = (year, fallbackVal) => {
+    if (!rawIndRows) return fallbackVal;
+    const exact = rawIndRows.find((r) => r.year === year);
+    if (exact) return exact.Industry ?? exact.industry ?? fallbackVal;
+    const prev = [...rawIndRows].filter((r) => r.year < year).pop();
+    const next = rawIndRows.find((r) => r.year > year);
+    if (prev && next) {
+      const t = (year - prev.year) / (next.year - prev.year);
+      const p = prev.Industry ?? prev.industry ?? 0;
+      const n = next.Industry ?? next.industry ?? 0;
+      return p + (n - p) * t;
+    }
+    return fallbackVal;
+  };
+
   // Align rows to the project's model YEARS if counts differ
-  const rows = rawRows.length === local.demandTotal.length
+  const baseRows = rawRows.length === local.demandTotal.length
     ? rawRows
     : YEARS.map((year) => {
         const exact = rawRows.find((r) => r.year === year);
@@ -82,6 +114,15 @@ const applyApi = (local, api) => {
           }
         };
       });
+
+  const rows = baseRows.map((r) => {
+    const ind = getIndustryVal(r.year, r.industry ?? r.Industry);
+    return {
+      ...r,
+      Industry: ind,
+      industry: ind
+    };
+  });
 
   const col = (fn) => rows.map(fn);
 
@@ -149,12 +190,19 @@ const applyApi = (local, api) => {
 
 const callApi = async (levels, gdpCase, signal) => {
   const body = buildBody(levels, gdpCase);
-  console.log("[API] request", body);
-  const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
+  const indBody = buildIndustryBody(levels, gdpCase);
+  console.log("[API] request energy-demand", body);
+  console.log("[API] request industry", indBody);
+  const [res, indRes] = await Promise.all([
+    fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal }),
+    fetch(INDUSTRY_API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(indBody), signal }).catch(() => null)
+  ]);
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new Error(`${res.status} ${data && data.error ? data.error : res.statusText}`);
-  console.log("[API] response", data);
-  return data;
+  const industryData = indRes && indRes.ok ? await indRes.json().catch(() => null) : null;
+  console.log("[API] response energy-demand", data);
+  console.log("[API] response industry", industryData);
+  return { ...data, industryData };
 };
 
 const statusStyles = {

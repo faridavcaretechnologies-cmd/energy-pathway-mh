@@ -368,8 +368,25 @@ export const leverGroups = [
     color: "#EA580C",
     levers: [
       {
+        id: 43,
+        name: "Industrial production",
+        levels: {
+          s1: 1,
+          bau: 4,
+          s3: 3,
+          s4: 4,
+          saved: 4
+        },
+        desc: [
+          "Level 1: Slow industrial output expansion.",
+          "Level 2: Moderate industrial output expansion.",
+          "Level 3: Robust industrial production growth.",
+          "Level 4: Maximum industrial production trajectory."
+        ]
+      },
+      {
         id: 46,
-        name: "Industrial energy intensity",
+        name: "Industrial energy efficiency",
         levels: {
           s1: 1,
           bau: 2,
@@ -379,44 +396,43 @@ export const leverGroups = [
         },
         desc: [
           "Assumes poor improvement in industrial efficiency by 5-15% up to 2050.",
-          "Assumes a gradual enhancement of penetration of EE in Industry,  Industrial efficiency improves by 20-30% up to 2050",
+          "Assumes a gradual enhancement of penetration of EE in Industry, Industrial efficiency improves by 20-30% up to 2050",
           "Assumes the implementation of best available technology in each sector improving the efficiency level by 30-40% in 2050",
           "Assumes the maximum possible improvement that can be achieved in the industry sector, the efficiency level of industries improves by 40-60% in 2050"
         ]
       },
       {
         id: 47,
-        name: "Cement fuel switching",
+        name: "Industrial fuel mix",
         levels: {
           s1: 1,
-          bau: 1,
-          s3: 1,
-          s4: 1,
+          bau: 2,
+          s3: 3,
+          s4: 4,
           saved: 2
         },
         desc: [
-          "Default technology options",
-          "Increased use of waste Heat Recovery",
-          "Increased use of Electricity from the Grid.",
-          "Increased use of Alternate Fuels and Raw Materials"
+          "Continued reliance on conventional fossil fuels with minimal fuel switching.",
+          "Gradual shift towards cleaner fuels and enhanced waste heat recovery.",
+          "Accelerated adoption of biomass, natural gas, and electrical heating.",
+          "Aggressive decarbonization via electrification, green hydrogen, and advanced biofuels."
         ]
       },
       {
         id: 48,
-        name: "Iron and steel fuel switching",
+        name: "Industrial technology mix",
         levels: {
           s1: 1,
-          bau: 1,
-          s3: 1,
-          s4: 1,
+          bau: 2,
+          s3: 3,
+          s4: 4,
           saved: 2
         },
         desc: [
-          "Default- maximum use of solid fuel.",
-          "Switch to Electric Furnace",
-          "Switch to more Gas based Direct Reduced Iron",
-          "Increased use of Grid electricity.",
-          "Increased use of Scrap"
+          "Standard baseline industrial equipment and process technologies.",
+          "Adoption of energy-efficient machinery across major subsectors.",
+          "Widespread deployment of Best Available Technologies (BAT).",
+          "Next-generation cutting-edge technologies, deep electrification, and circular material flows."
         ]
       }
     ]
