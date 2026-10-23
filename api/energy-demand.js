@@ -1,5 +1,5 @@
 // Vercel serverless function: forwards POST /api/energy-demand to backend.
-const BACKEND_URL = process.env.BACKEND_URL_DEMAND || "http://82.112.234.108:3005/api/energy-demand";
+const BACKEND_URL = process.env.BACKEND_URL_DEMAND || "http://82.112.234.108:3006/api/energy-demand";
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") {

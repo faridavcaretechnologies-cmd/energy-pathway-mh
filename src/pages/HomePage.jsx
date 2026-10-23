@@ -6,43 +6,33 @@ import SupplyTab from "../components/tabs/SupplyTab";
 import EmissionsTab from "../components/tabs/EmissionsTab";
 import { allLevers, levelsFor } from "../data/levers";
 import { matchScenario, runModel } from "../data/model";
+import { YEARS } from "../data/baseData";
 
-// In dev, src/setupProxy.js forwards this to http://82.112.234.108:3005
+// In dev, src/setupProxy.js forwards this to http://82.112.234.108:3006
 const API_URL = "/api/energy-demand";
-// GDP scenarios: 1 = medium growth, 2 = high growth
-const GDP_SCENARIO_ID = { medium: 1, high: 2 };
-const SCENARIO_LEVEL_NUM = { s1: 1, bau: 2, s3: 3, s4: 4 };
+// GDP scenarios: 2 = medium growth, 4 = high growth
+const GDP_SCENARIO_ID = { medium: 2, high: 4 };
 const DEBOUNCE_MS = 300;
 const TIMEOUT_MS = 20000;
 const BAU_LEVELS = levelsFor("bau");
 
 const isDesktop = () => typeof window !== "undefined" && window.innerWidth >= 1024;
 
-// Request body matching http://82.112.234.108:3005/api/energy-demand
+// Request body matching http://82.112.234.108:3006/api/energy-demand
 const buildBody = (levels, gdpCase) => {
-  const scenarioKey = matchScenario(levels);
-  const scenarioLevel = SCENARIO_LEVEL_NUM[scenarioKey] || 4;
   return {
-    scenario: GDP_SCENARIO_ID[gdpCase] || 2,
-    level: scenarioLevel,
+    scenario: GDP_SCENARIO_ID[gdpCase] || 4,
+    level: 0,
     levels: {
-      passengerDemand: levels[34] ?? 2,
+      passengerDemand: levels[34] ?? 4,
       passengerMode: levels[35] ?? 2,
       publicPrivate: levels[36] ?? 2,
       fuelShare: levels[37] ?? 2,
-      freightDemand: levels[39] ?? 2,
+      freightDemand: levels[39] ?? 4,
       freightMode: levels[40] ?? 2,
-      agricultureDemand: levels[51] ?? 2,
+      industryEfficiency: levels[46] ?? 3,
       agricultureFuelMix: levels[52] ?? 2,
-      residentialUrbanPlanning: levels[41] ?? 2,
-      commercialSmartShare: levels[44] ?? 2,
-      commercialEfficiency: levels[45] ?? 2,
-      solarWaterHeater: levels[19] ?? 2,
-      industryEfficiency: levels[46] ?? 2,
-      industryCementFuel: levels[47] ?? 1,
-      industrySteelFuel: levels[48] ?? 1,
-      cookingFuelMix: levels[49] ?? 2,
-      temperatureRise: levels[50] ?? 1
+      cookingFuelMix: levels[49] ?? 2
     }
   };
 };
@@ -50,8 +40,48 @@ const buildBody = (levels, gdpCase) => {
 // Put the API's yearly rows into the shape the charts use. Fields the API doesn't send stay local.
 const applyApi = (local, api) => {
   if (!api) return local;
-  const rows = Array.isArray(api.data) ? api.data : (api.series || (api.data && api.data.series) || null);
-  if (!rows || rows.length !== local.demandTotal.length) return local;
+  const rawRows = Array.isArray(api.data) ? api.data : (api.series || (api.data && api.data.series) || null);
+  if (!rawRows || !rawRows.length) return local;
+
+  // Align rows to the project's model YEARS if counts differ
+  const rows = rawRows.length === local.demandTotal.length
+    ? rawRows
+    : YEARS.map((year) => {
+        const exact = rawRows.find((r) => r.year === year);
+        if (exact) return exact;
+        const prev = [...rawRows].filter((r) => r.year < year).pop();
+        const next = rawRows.find((r) => r.year > year);
+        if (!prev) return next;
+        if (!next) return prev;
+        const t = (year - prev.year) / (next.year - prev.year);
+        const interp = (a, b) => (typeof a === "number" && typeof b === "number" ? a + (b - a) * t : (a ?? b));
+        return {
+          year,
+          Industry: interp(prev.Industry ?? prev.industry, next.Industry ?? next.industry),
+          Transport: interp(prev.Transport ?? prev.transport, next.Transport ?? next.transport),
+          Buildings: interp(prev.Buildings ?? prev.buildings, next.Buildings ?? next.buildings),
+          Agriculture: interp(prev.Agriculture ?? prev.agriculture ?? prev["Pumps & Tractors"], next.Agriculture ?? next.agriculture ?? next["Pumps & Tractors"]),
+          Cooking: interp(prev.Cooking ?? prev.cooking, next.Cooking ?? next.cooking),
+          industry: interp(prev.industry ?? prev.Industry, next.industry ?? next.Industry),
+          transport: interp(prev.transport ?? prev.Transport, next.transport ?? next.Transport),
+          buildings: interp(prev.buildings ?? prev.Buildings, next.buildings ?? next.Buildings),
+          agriculture: interp(prev.agriculture ?? prev["Pumps & Tractors"], next.agriculture ?? next["Pumps & Tractors"]),
+          cooking: interp(prev.cooking ?? prev.Cooking, next.cooking ?? next.Cooking),
+          industryBreakdown: {
+            bySubsector: {
+              cement: interp(prev.industryBreakdown?.bySubsector?.cement, next.industryBreakdown?.bySubsector?.cement),
+              aluminium: interp(prev.industryBreakdown?.bySubsector?.aluminium, next.industryBreakdown?.bySubsector?.aluminium)
+            }
+          },
+          buildingsBreakdown: {
+            residentialLightingAppliances: interp(prev.buildingsBreakdown?.residentialLightingAppliances, next.buildingsBreakdown?.residentialLightingAppliances),
+            commercialLightingAppliances: interp(prev.buildingsBreakdown?.commercialLightingAppliances, next.buildingsBreakdown?.commercialLightingAppliances)
+          },
+          agricultureBreakdown: {
+            electricPumps: interp(prev.agricultureBreakdown?.electricPumps, next.agricultureBreakdown?.electricPumps)
+          }
+        };
+      });
 
   const col = (fn) => rows.map(fn);
 
