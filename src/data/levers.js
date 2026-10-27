@@ -1,360 +1,161 @@
 // Extracted from the MPSEC scenario explorer artifact.
-export const leverGroups = [
+export const demandGroups = [
   {
-    group: "Electricity generation",
-    color: "#16A34A",
-    levers: [
+    "group": "Transport",
+    "color": "#7C3AED",
+    "levers": [
       {
-        id: 6,
-        name: "Coal power stations",
-        note: "Higher level adds more coal",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 2
+        "id": 34,
+        "name": "Passenger travel demand",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 4
         },
-        desc: ["Cumulative capacity remains at 30 GW in 2050.", "Assumes that coal based generation might receives support. Cumulative capacity becomes 37 GW in 2050.", "A slight high growth scenario wherein Capacity addition grows rapidly and cumulative capacity reaches 45 GW in  2050.", "A highly optimistic scenario where cumulative capacity becomes 52 GW in 2050."]
-      },
-      {
-        id: 7,
-        name: "Coal plant efficiency",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 2
-        },
-        desc: ["Percentage of  sub-critical, super-critical, ultra super critical and IGGG is (0 %, 40%, 30%, 30%) by 2050", "Percentage of  sub-critical, super-critical, ultra super critical and IGGG is (0 %, 10%, 40%, 50%) by 2050", "Percentage of  sub-critical, super-critical, ultra super critical and IGGG is (0 %, 5%, 30%, 65%) by 2050", "Percentage of  sub-critical, super-critical, ultra super critical and IGGG is (0 %, 0%, 20%, 80%) by 2050"]
-      },
-      {
-        id: 9,
-        name: "Coal with carbon capture",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 2
-        },
-        desc: ["No CCS power plant is commissioned", "Early adoption of CCS. Its capacity rises to 950 MW till 2050.", "A high adoption of this technology and CCS-equipped capacity and generation grow to 4GW by 2050.", "More generation plants with CCS technology get deployed, increasing to 6.4 GW by 2050."]
-      },
-      {
-        id: 5,
-        name: "Gas power stations",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 2
-        },
-        desc: ["New projects get added from 2030. Cumulative capacity remains at 2.8 GW in 2050.", "A favourable scenario as new gas power projects get added from 2025. Gas power stations capacity reaches 3.5 GW in 2050.", "Assumes a higher growth in gas generation. Gas power stations capacity reaches 4.3 GW in 2050.", "A highly optimistic scenario where fuel availability might not be an issue. Cumulative capacity of gas based power stations become 5.2 GW in 2045 and remains constant thereafter."]
-      },
-      {
-        id: 11,
-        name: "Nuclear power",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 2
-        },
-        desc: ["A bleak scenario for nuclear. The capacity rises  to only 6.3 GW in 2050.", "Assumes that nuclear reactors are developed in state and capacity rises to 11.3 GW in 2050.", "An aggressive scenario that assumes that 0.5 GW capacity of FBR. Net nuclear capacity rises to 11.8 GW in 2050.", "A highly optimistic scenario which can accommodate 1 GW by 2050 through FBR. The capacity goes to a high of 12.3 GW in 2050."]
-      },
-      {
-        id: 12,
-        name: "Large hydro",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 1
-        },
-        desc: ["No new hydro capacity addition in the state. Cumulative capacity remains at 3.1 GW in 2050", "A favourable scenario as new hydro projects gets added. Cumulative capacity reaches 3.2 GW in 2050", "Assumes a higher growth in hydro generation. Hydro power stations capacity reaches 3.3 GW in 2050", "A highly optimistic scenario where cumulative capacity reaches 3.4 GW in 2050"]
-      },
-      {
-        id: 17,
-        name: "Small hydro",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 1
-        },
-        desc: ["A low-growth scenario with 424 MW capacity in 2050.", "A better growth, but still slow capacity addition. Total capacity reaches 511 MW in 2050.", "Assumes an optimistic scenario where total capacity reaches 621 MW by 2050.", "A highly aggressive outlook. Total capacity increases to 794 MW by 2050."]
-      },
-      {
-        id: 13,
-        name: "Utility solar PV",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 1
-        },
-        desc: ["Assumes slow capacity addition. Capacity rises to 22.4 GW by 2050.", "A favourable scenario for solar. Plans will be achieved and capacity will rise to 30.3 GW  by 2050", "A better scenario for solar. The capacity rises to 37.9 GW by 2050.", "A heroic scenario for solar where there might not be any barrier to the growth of solar PV. Solar capacity rises to 51.3 GW by 2050."]
-      },
-      {
-        id: 18,
-        name: "Rooftop solar",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 1
-        },
-        desc: ["Assumes a low penetration rate resulting in total capacity of 4 GW by 2050.", "The penetration rises with the total capacity reaching 11.4 GW by 2050.", "An aggressive scenario with the penetration rate rising and resulting in total capacity of 17.7 GW by 2050.", "All round development of this technology might take place, resulting in total capacity of 21.6 GW by 2050."]
-      },
-      {
-        id: 15,
-        name: "Onshore wind",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 1
-        },
-        desc: ["Assumes slow capacity addition. Capacity rises to 16.8 GW by 2050.", "A favourable environment supports growth and  capacity reaches 23.5 GW by 2050.", "Aggressive capacity addition, reaching  32.4 GW capacity by 2050.", "A heroic scenario where there might not be any barrier to the growth of onshore wind power. The capacity rises to 45.4 GW by 2050."]
-      },
-      {
-        id: 19,
-        name: "Solar water heaters",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 1
-        },
-        desc: ["Assumes a low penetration rate. Solar Water Heater collector space reaches 20.9 sq. km by 2050.", "A relatively higher penetration rate. Solar Water Heater collector space reaches 73.1 sq. km by 2050.", "An aggressive growth takes place. Solar Water Heater collector space reaches 130.5 sq. km by 2050.", "A highly favourable regime results in Solar Water Heater collector space of 208.8 sq. km by 2050."]
-      },
-      {
-        id: 16,
-        name: "Offshore wind",
-        note: "Not applicable to MP, still active in model",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 1
-        },
-        desc: ["Assumes slow capacity addition. Capacity rises to 0.8 GW by 2050.", "A favourable environment supports growth and capacity reaches 3.7 GW by 2050.", "Aggressive capacity addition, reaching 11.8 GW capacity by 2050.", "A heroic scenario where there might not be any barrier to the growth of offshore wind power. The capacity rises to 25.3 GW by 2050."]
-      }
-    ]
-  },
-  {
-    group: "Bioenergy and fuels",
-    color: "#65A30D",
-    levers: [
-      {
-        id: 22,
-        name: "Biomass residue production",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 1
-        },
-        desc: ["A poor outlook for biomass residue production at annual growth rate of 0.9%.", "Annual growth rate of 1.3% in biomass residue production.", "Annual growth rate of 1.7% in biomass residue production.", "Biomass residue production increases at annual growth rate of 2.1%."]
-      },
-      {
-        id: 23,
-        name: "Biomass residue use",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 1
-        },
-        desc: ["A poor outlook for value addition in biomass use. Only 1.77 GW capacity for electricity and 6% production of liquid fuel from residue(2050).", "A favourable regime raises use of biomass. 2.39 GW capacity for electricity and 13% production of liquid fuels from residue. (2050)", "A relatively high growth in biomass use value addition. 2.82 GW in electricity and 19% production of liquid fuels from residue(2050).", "A aggressive scenario takes biomass value addition to very high levels. 3.32 GW in electricity and 33% for liquid fuels from residue (2050)."]
-      },
-      {
-        id: 24,
-        name: "1st and 2nd gen biofuels",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 1
-        },
-        desc: ["A poor scenario with production of 1st/2nd Gen biofuel reaching only 87 ktoe per yr. (2050).", "An improved outlook, leading to 347 ktoe per year of biofuel production (2050).", "An aggressive growth in biofuel production reaching 917 ktoe per year(2050).", "A highly optimistic scenario increases production to 1638 ktoe per year (2050)."]
-      },
-      {
-        id: 25,
-        name: "Algae biofuels",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 1
-        },
-        desc: ["No Micro and Macro Algae  development.", "No Micro and Macro Algae  development.", "Microalgal based biofuel production of 17.3 ktoe/yr. and liquid fuel production of 3.6 ktoe/yr. (2050).", "Assumes a optimistic scenario with microalgal based biofuel production reaching 64 ktoe/yr. and liquid fuel production reaching 28.1 ktoe/yr. (2050)."]
-      },
-      {
-        id: 26,
-        name: "Energy from waste",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 1
-        },
-        desc: ["Assumes a slow growth reaching to 73 MW capacity by 2050", "Installed capacity reaches to 114 MW by 2050", "A faster growth with installed capacity reaching 147 MW in 2050.", "Assumes a highly optimistic scenario where installed capacity reaches to 168 MW by 2050."]
-      },
-      {
-        id: 27,
-        name: "Hydrogen for transport",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 1
-        },
-        desc: ["95% of the required Hydrogen is produced from coal reforming and remaining 5 % from gas reforming in 2050.", "60% of the required hydrogen from Gas reforming, 30% by Coal gasification and 10 % by electrolysis in 2050.", "50% of the required Hydrogen is produced from electrolysis, 40 % from coal gasification, each 5% by gas reforming and biomass gasification in 2050.", "80% of the required Hydrogen is produced from Electrolysis,10% by Biogas, each 5 % by coal gasification and gas reforming in 2050."]
-      }
-    ]
-  },
-  {
-    group: "Transport",
-    color: "#7C3AED",
-    levers: [
-      {
-        id: 34,
-        name: "Passenger travel demand",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 4
-        },
-        desc: ["The annual demand for mobility increases to 16,394 km per capita per year in 2050.", "An improved outlook, leads to distance travelled  annually per person to 15,448 km in 2050.", "An aggressive policy to reduce passenger demand growth. Yearly demand rises slowly and reaches 13,961 km per capita in 2050", "A highly ambitious transit oriented plan optimizes annual passenger transport demand growth. It grows to 13,217 km per capita per year in 2050."]
-      },
-      {
-        id: 35,
-        name: "Passenger mode shift to rail",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 4
-        },
-        desc: ["Share in the total passenger traffic: (Road, Rail, Air, Water) = (83.7%, 12%, 4%, 0.2%) in 2050", "An improved outlook, wherein there is an increase in the share of rail transport.  Share in the total passenger traffic: (Road, Rail, Air, Water) = (74.6%, 15%, 2.55%, 0.4%) in 2050", "A rise in the rail transport share. Share in the total passenger traffic: (Road, Rail, Air, Water) = (71.6%, 17.6%, 1.4%, 0.6) in 2050", "Rail transport share increases further. Share in the total passenger traffic: (Road, Rail, Air, Water) = (69.5%, 19.3%, 0.67%, 0.8%) in 2050"]
-      },
-      {
-        id: 36,
-        name: "Shift to public transport",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 4
-        },
-        desc: ["Share of public and private transport is 50% each in 2050.", "Share of public and private transport is 60% and 40% respectively in 2050.", "Share of public and private transport is 70% and 30% respectively in 2050.", "Share of public and private transport is 80% and 20% respectively in 2050."]
-      },
-      {
-        id: 37,
-        name: "Electric and clean vehicles",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 3,
-          saved: 3
-        },
-        desc: [
-          "Assumes a slow but rising share of EV penetration for 2W-31%, 3W-45%, taxis-40%, cars-30% and buses-59%. Share of FCVs in cars is almost zero in 2050",
-          "Assumes a favourable scenario for EV penetration, share of cars-71% , 2W-47%, 3W-70%, taxis-93% and buses-82% in 2050. Share of FCV’s in cars is 2%  in 2050.",
-          "A more favourable scenario, with EV penetration for cars-96%, 2W- 59%, buses-92% in 2050. 3W and  taxis 100% each by 2050 .The share of FCV’s in cars is 4% 2050."
+        "desc": [
+          "The annual demand for mobility increases to 16,394 km per capita per year in 2050.",
+          "An improved outlook, leads to distance travelled  annually per person to 15,448 km in 2050.",
+          "An aggressive policy to reduce passenger demand growth. Yearly demand rises slowly and reaches 13,961 km per capita in 2050",
+          "A highly ambitious transit oriented plan optimizes annual passenger transport demand growth. It grows to 13,217 km per capita per year in 2050."
         ]
       },
       {
-        id: 39,
-        name: "Freight demand",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 2
+        "id": 35,
+        "name": "Passenger mode shift to rail",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 4
         },
-        desc: ["Assumes a growth in freight transport with rising GDP to 1464 BTKM by 2050.", "Assumes that with rising GDP, freight transport demand does rise but at a moderate pace, reaches 1355 BTKM by 2050", "Assumes an efficient logistical planning scenario with rising GDP leading to moderate rise in freight transport to 1271 BTKM by 2050", "A highly optimistic scenario wherein best practices are followed in logistical planning. Rising GDP does lead to growth in freight transport but at a slow pace to 1207 BTKM by 2050"]
+        "desc": [
+          "Share in the total passenger traffic: (Road, Rail, Air, Water) = (83.7%, 12%, 4%, 0.2%) in 2050",
+          "An improved outlook, wherein there is an increase in the share of rail transport.  Share in the total passenger traffic: (Road, Rail, Air, Water) = (74.6%, 15%, 2.55%, 0.4%) in 2050",
+          "A rise in the rail transport share. Share in the total passenger traffic: (Road, Rail, Air, Water) = (71.6%, 17.6%, 1.4%, 0.6) in 2050",
+          "Rail transport share increases further. Share in the total passenger traffic: (Road, Rail, Air, Water) = (69.5%, 19.3%, 0.67%, 0.8%) in 2050"
+        ]
       },
       {
-        id: 40,
-        name: "Freight mode shift to rail",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 2
+        "id": 36,
+        "name": "Shift to public transport",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 4
         },
-        desc: ["Assumes an unplanned scenario. Share in the total freight traffic: (Road, Rail, Water, Air) = (69.5%,29.4%, 1.1%,0%) in 2050", "Assumes a planned scenario. Share in the total freight traffic: (Road, Rail, Water, Air) = (62.7%,35.8%,1.5%, 0%) in 2050", "Assumes an efficient scenario. Share in the total freight traffic: (Road, Rail, Water, Air) = (58%, 40.2%, 1.8%, 0%) in 2050", "Assumes a major transition in freight transport share from road to rail.  Share in the total freight traffic: (Road, Rail, Water, Air) = (53.3%, 44.6%, 2.1%,0%) in 2050"]
+        "desc": [
+          "Share of public and private transport is 50% each in 2050.",
+          "Share of public and private transport is 60% and 40% respectively in 2050.",
+          "Share of public and private transport is 70% and 30% respectively in 2050.",
+          "Share of public and private transport is 80% and 20% respectively in 2050."
+        ]
+      },
+      {
+        "id": 37,
+        "name": "Electric and clean vehicles",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 3
+        },
+        "desc": [
+          "Assumes a slow but rising share of EV penetration for 2W-31%, 3W-45%, taxis-40%, cars-30% and buses-59%. Share of FCVs in cars is almost zero in 2050",
+          "Assumes a favourable scenario for EV penetration, share of cars-71% , 2W-47%, 3W-70%, taxis-93% and buses-82% in 2050. Share of FCV’s in cars is 2%  in 2050.",
+          "A more favourable scenario, with EV penetration for cars-96%, 2W- 59%, buses-92% in 2050. 3W and  taxis 100% each by 2050 .The share of FCV’s in cars is 4% 2050.",
+          "A highly optimistic scenario wherein EV shares rise to 95% for cars, 69% for 2W and 95% for buses by 2050 . 3W and  taxis reach 100% each in 2050. Share of FCVs in cars become 5% in 2050"
+        ]
+      },
+      {
+        "id": 39,
+        "name": "Freight demand",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
+        },
+        "desc": [
+          "Assumes a growth in freight transport with rising GDP to 1464 BTKM by 2050.",
+          "Assumes that with rising GDP, freight transport demand does rise but at a moderate pace, reaches 1355 BTKM by 2050",
+          "Assumes an efficient logistical planning scenario with rising GDP leading to moderate rise in freight transport to 1271 BTKM by 2050",
+          "A highly optimistic scenario wherein best practices are followed in logistical planning. Rising GDP does lead to growth in freight transport but at a slow pace to 1207 BTKM by 2050"
+        ]
+      },
+      {
+        "id": 40,
+        "name": "Freight mode shift to rail",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
+        },
+        "desc": [
+          "Assumes an unplanned scenario. Share in the total freight traffic: (Road, Rail, Water, Air) = (69.5%,29.4%, 1.1%,0%) in 2050",
+          "Assumes a planned scenario. Share in the total freight traffic: (Road, Rail, Water, Air) = (62.7%,35.8%,1.5%, 0%) in 2050",
+          "Assumes an efficient scenario. Share in the total freight traffic: (Road, Rail, Water, Air) = (58%, 40.2%, 1.8%, 0%) in 2050",
+          "Assumes a major transition in freight transport share from road to rail.  Share in the total freight traffic: (Road, Rail, Water, Air) = (53.3%, 44.6%, 2.1%,0%) in 2050"
+        ]
       }
     ]
   },
   {
-    group: "Buildings",
-    color: "#0284C7",
-    levers: [
+    "group": "Buildings",
+    "color": "#0284C7",
+    "levers": [
       {
-        id: 41,
-        name: "Urban planning",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 3,
-          saved: 3
+        "id": 41,
+        "name": "Urban planning",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 3,
+          "saved": 3
         },
-        desc: [
+        "desc": [
           "Assumes structure of cities (Residential Floor Space): (High Rise, Horizontal, Affordable Housing) = (19%,67%,14%) in 2050.",
           "Assumes structure of cities (Residential Floor Space): (High Rise, Horizontal, Affordable Housing) = (45%, 41%,14%) in 2050.",
           "Assumes structure of cities (Residential Floor Space): (High Rise, Horizontal, Affordable Housing) = (60%, 26%,14%) in 2050."
         ]
       },
       {
-        id: 44,
-        name: "Efficient commercial envelopes",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 2
+        "id": 44,
+        "name": "Efficient commercial envelopes",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
         },
-        desc: ["", "", "", ""]
+        "desc": [
+          "",
+          "",
+          "",
+          ""
+        ]
       },
       {
-        id: 45,
-        name: "Efficient commercial lighting and appliances",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 2
+        "id": 45,
+        "name": "Efficient commercial lighting and appliances",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
         },
-        desc: [
+        "desc": [
           "Commercial- Configuration of (L,M,H)= (50%,50%,0%) in 2050.",
           "Commercial- Configuration of (L,M,H)= (20%,50%,30%) in 2050.",
           "Commercial- Configuration of (L,M,H)= (10%,40%,50%) in 2050.",
@@ -364,20 +165,20 @@ export const leverGroups = [
     ]
   },
   {
-    group: "Industry",
-    color: "#EA580C",
-    levers: [
+    "group": "Industry",
+    "color": "#EA580C",
+    "levers": [
       {
-        id: 43,
-        name: "Industrial production",
-        levels: {
-          s1: 1,
-          bau: 4,
-          s3: 3,
-          s4: 4,
-          saved: 4
+        "id": 43,
+        "name": "Industrial production",
+        "levels": {
+          "s1": 1,
+          "bau": 4,
+          "s3": 3,
+          "s4": 4,
+          "saved": 4
         },
-        desc: [
+        "desc": [
           "Level 1: Slow industrial output expansion.",
           "Level 2: Moderate industrial output expansion.",
           "Level 3: Robust industrial production growth.",
@@ -385,16 +186,16 @@ export const leverGroups = [
         ]
       },
       {
-        id: 46,
-        name: "Industrial energy efficiency",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 2
+        "id": 46,
+        "name": "Industrial energy efficiency",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
         },
-        desc: [
+        "desc": [
           "Assumes poor improvement in industrial efficiency by 5-15% up to 2050.",
           "Assumes a gradual enhancement of penetration of EE in Industry, Industrial efficiency improves by 20-30% up to 2050",
           "Assumes the implementation of best available technology in each sector improving the efficiency level by 30-40% in 2050",
@@ -402,16 +203,16 @@ export const leverGroups = [
         ]
       },
       {
-        id: 47,
-        name: "Industrial fuel mix",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 2
+        "id": 47,
+        "name": "Industrial fuel mix",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
         },
-        desc: [
+        "desc": [
           "Continued reliance on conventional fossil fuels with minimal fuel switching.",
           "Gradual shift towards cleaner fuels and enhanced waste heat recovery.",
           "Accelerated adoption of biomass, natural gas, and electrical heating.",
@@ -419,16 +220,16 @@ export const leverGroups = [
         ]
       },
       {
-        id: 48,
-        name: "Industrial technology mix",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 2
+        "id": 48,
+        "name": "Industrial technology mix",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
         },
-        desc: [
+        "desc": [
           "Standard baseline industrial equipment and process technologies.",
           "Adoption of energy-efficient machinery across major subsectors.",
           "Widespread deployment of Best Available Technologies (BAT).",
@@ -438,20 +239,20 @@ export const leverGroups = [
     ]
   },
   {
-    group: "Agriculture",
-    color: "#CA8A04",
-    levers: [
+    "group": "Agriculture",
+    "color": "#CA8A04",
+    "levers": [
       {
-        id: 51,
-        name: "Pump and tractor energy demand",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 2
+        "id": 51,
+        "name": "Pump and tractor energy demand",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
         },
-        desc: [
+        "desc": [
           "No improvement in fuel efficiency of tractors. The demand for diesel rises to 23.5 TWh in 2030 and remains constant thereafter.",
           "Fuel efficiency improves in this scenario resulting in diesel demand of 21.4 TWh in 2040.",
           "Fuel efficiency further improves in this scenario. The demand for diesel reaches 19.8 TWh in 2040 and remains constant.",
@@ -459,16 +260,16 @@ export const leverGroups = [
         ]
       },
       {
-        id: 52,
-        name: "Solar and electric pumps",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 2
+        "id": 52,
+        "name": "Solar and electric pumps",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
         },
-        desc: [
+        "desc": [
           "Assumes pessimistic scenario wherein Diesel meets 2%, electricity meets 88% and solar meets 10% of the total irrigation demand (2050).",
           "Assumes an efficient scenario wherein diesel meets 0%, electricity meets 75% while Solar penetration reaches 25% in 2050.",
           "An aggressive renewable rich scenario wherein the share of solar rises to 30% and electricity share becomes 70% 2050. Diesel pumps have been phased out.",
@@ -478,20 +279,20 @@ export const leverGroups = [
     ]
   },
   {
-    group: "Cooking",
-    color: "#EAB308",
-    levers: [
+    "group": "Cooking",
+    "color": "#EAB308",
+    "levers": [
       {
-        id: 50,
-        name: "Temperature Rise",
-        levels: {
-          s1: 1,
-          bau: 1,
-          s3: 1,
-          s4: 1,
-          saved: 1
+        "id": 50,
+        "name": "Temperature Rise",
+        "levels": {
+          "s1": 1,
+          "bau": 1,
+          "s3": 1,
+          "s4": 1,
+          "saved": 1
         },
-        desc: [
+        "desc": [
           "Assumes no external temperature rise till 2050. (Lowest possible of the range)",
           "Assumes a 2 degree Celsius temperature rise till 2050.",
           "An aggressive scenario assuming a 4 degree Celsius temperature rise till 2050.",
@@ -499,16 +300,16 @@ export const leverGroups = [
         ]
       },
       {
-        id: 49,
-        name: "Clean cooking and efficient stoves",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 2
+        "id": 49,
+        "name": "Clean cooking and efficient stoves",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
         },
-        desc: [
+        "desc": [
           "A highly pessimistic scenario wherein 47% of Rural use non-clean fuels. 36% use LPG and only 16 % use electricity for cooking in 2050",
           "A clean energy scenario wherein PNG access is made available to 2.7% of the rural households (from nil at present). Only 36% rural households use non-clean fuels.",
           "Assumes an aggressive campaign towards clean energy with 28% rural households use electricity, 37% LPG and 3.6% PNG.",
@@ -516,50 +317,390 @@ export const leverGroups = [
         ]
       }
     ]
+  }
+];
+
+export const supplyGroups = [
+  {
+    "group": "Electricity generation",
+    "color": "#16A34A",
+    "levers": [
+      {
+        "id": 6,
+        "name": "Coal power stations",
+        "note": "Higher level adds more coal",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
+        },
+        "desc": [
+          "Cumulative capacity remains at 30 GW in 2050.",
+          "Assumes that coal based generation might receives support. Cumulative capacity becomes 37 GW in 2050.",
+          "A slight high growth scenario wherein Capacity addition grows rapidly and cumulative capacity reaches 45 GW in  2050.",
+          "A highly optimistic scenario where cumulative capacity becomes 52 GW in 2050."
+        ]
+      },
+      {
+        "id": 7,
+        "name": "Coal plant efficiency",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
+        },
+        "desc": [
+          "<><html>IGGG is (0 %, 40%, 30%, 30%) by 2050",
+          "Percentage of  sub-critical, super-critical, ultra super critical and IGGG is (0 %, 10%, 40%, 50%) by 2050",
+          "Percentage of  sub-critical, super-critical, ultra super critical and IGGG is (0 %, 5%, 30%, 65%) by 2050",
+          "Percentage of  sub-critical, super-critical, ultra super critical and IGGG is (0 %, 0%, 20%, 80%) by 2050"
+        ]
+      },
+      {
+        "id": 9,
+        "name": "Coal with carbon capture",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
+        },
+        "desc": [
+          "No CCS power plant is commissioned",
+          "Early adoption of CCS. Its capacity rises to 950 MW till 2050.",
+          "A high adoption of this technology and CCS-equipped capacity and generation grow to 4GW by 2050.",
+          "More generation plants with CCS technology get deployed, increasing to 6.4 GW by 2050."
+        ]
+      },
+      {
+        "id": 5,
+        "name": "Gas power stations",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
+        },
+        "desc": [
+          "New projects get added from 2030. Cumulative capacity remains at 2.8 GW in 2050.",
+          "A favourable scenario as new gas power projects get added from 2025. Gas power stations capacity reaches 3.5 GW in 2050.",
+          "Assumes a higher growth in gas generation. Gas power stations capacity reaches 4.3 GW in 2050.",
+          "A highly optimistic scenario where fuel availability might not be an issue. Cumulative capacity of gas based power stations become 5.2 GW in 2045 and remains constant thereafter."
+        ]
+      },
+      {
+        "id": 11,
+        "name": "Nuclear power",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
+        },
+        "desc": [
+          "A bleak scenario for nuclear. The capacity rises  to only 6.3 GW in 2050.",
+          "Assumes that nuclear reactors are developed in state and capacity rises to 11.3 GW in 2050.",
+          "An aggressive scenario that assumes that 0.5 GW capacity of FBR. Net nuclear capacity rises to 11.8 GW in 2050.",
+          "A highly optimistic scenario which can accommodate 1 GW by 2050 through FBR. The capacity goes to a high of 12.3 GW in 2050."
+        ]
+      },
+      {
+        "id": 12,
+        "name": "Large hydro",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 1
+        },
+        "desc": [
+          "No new hydro capacity addition in the state. Cumulative capacity remains at 3.1 GW in 2050",
+          "A favourable scenario as new hydro projects gets added. Cumulative capacity reaches 3.2 GW in 2050",
+          "Assumes a higher growth in hydro generation. Hydro power stations capacity reaches 3.3 GW in 2050",
+          "A highly optimistic scenario where cumulative capacity reaches 3.4 GW in 2050"
+        ]
+      },
+      {
+        "id": 17,
+        "name": "Small hydro",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 1
+        },
+        "desc": [
+          "A low-growth scenario with 424 MW capacity in 2050.",
+          "A better growth, but still slow capacity addition. Total capacity reaches 511 MW in 2050.",
+          "Assumes an optimistic scenario where total capacity reaches 621 MW by 2050.",
+          "A highly aggressive outlook. Total capacity increases to 794 MW by 2050."
+        ]
+      },
+      {
+        "id": 13,
+        "name": "Utility solar PV",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 1
+        },
+        "desc": [
+          "Assumes slow capacity addition. Capacity rises to 22.4 GW by 2050.",
+          "A favourable scenario for solar. Plans will be achieved and capacity will rise to 30.3 GW  by 2050",
+          "A better scenario for solar. The capacity rises to 37.9 GW by 2050.",
+          "A heroic scenario for solar where there might not be any barrier to the growth of solar PV. Solar capacity rises to 51.3 GW by 2050."
+        ]
+      },
+      {
+        "id": 18,
+        "name": "Rooftop solar",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 1
+        },
+        "desc": [
+          "Assumes a low penetration rate resulting in total capacity of 4 GW by 2050.",
+          "The penetration rises with the total capacity reaching 11.4 GW by 2050.",
+          "An aggressive scenario with the penetration rate rising and resulting in total capacity of 17.7 GW by 2050.",
+          "All round development of this technology might take place, resulting in total capacity of 21.6 GW by 2050."
+        ]
+      },
+      {
+        "id": 15,
+        "name": "Onshore wind",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 1
+        },
+        "desc": [
+          "Assumes slow capacity addition. Capacity rises to 16.8 GW by 2050.",
+          "A favourable environment supports growth and  capacity reaches 23.5 GW by 2050.",
+          "Aggressive capacity addition, reaching  32.4 GW capacity by 2050.",
+          "A heroic scenario where there might not be any barrier to the growth of onshore wind power. The capacity rises to 45.4 GW by 2050."
+        ]
+      },
+      {
+        "id": 19,
+        "name": "Solar water heaters",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 1
+        },
+        "desc": [
+          "Assumes a low penetration rate. Solar Water Heater collector space reaches 20.9 sq. km by 2050.",
+          "A relatively higher penetration rate. Solar Water Heater collector space reaches 73.1 sq. km by 2050.",
+          "An aggressive growth takes place. Solar Water Heater collector space reaches 130.5 sq. km by 2050.",
+          "A highly favourable regime results in Solar Water Heater collector space of 208.8 sq. km by 2050."
+        ]
+      },
+      {
+        "id": 16,
+        "name": "Offshore wind",
+        "note": "Not applicable to MP, still active in model",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 1
+        },
+        "desc": [
+          "Assumes slow capacity addition. Capacity rises to 0.8 GW by 2050.",
+          "A favourable environment supports growth and capacity reaches 3.7 GW by 2050.",
+          "Aggressive capacity addition, reaching 11.8 GW capacity by 2050.",
+          "A heroic scenario where there might not be any barrier to the growth of offshore wind power. The capacity rises to 25.3 GW by 2050."
+        ]
+      }
+    ]
   },
   {
-    group: "Grid",
-    color: "#475569",
-    levers: [
+    "group": "Bioenergy and fuels",
+    "color": "#65A30D",
+    "levers": [
       {
-        id: 55,
-        name: "Transmission and distribution losses",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 1
+        "id": 22,
+        "name": "Biomass residue production",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 1
         },
-        desc: ["Improvement in T&D losses is slow. It reduces to 8 % in 2050.", "A moderate reduction in T&D losses are considered as they reach 7% by 2050.", "T&D losses reduces to 6.2% in 2050.", "The T&D loses are reduced to 5.4% by 2050"]
+        "desc": [
+          "A poor outlook for biomass residue production at annual growth rate of 0.9%.",
+          "Annual growth rate of 1.3% in biomass residue production.",
+          "Annual growth rate of 1.7% in biomass residue production.",
+          "Biomass residue production increases at annual growth rate of 2.1%."
+        ]
       },
       {
-        id: 56,
-        name: "Energy storage",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 1
+        "id": 23,
+        "name": "Biomass residue use",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 1
         },
-        desc: ["Storage grows slowly, rises to 3.2 GW by 2050.", "Storage grows at higher rate and reaches 7.5 GW by 2050.", "High growth scenario with storage capacity reaching 14 GW by 2050.", "Highly optimistic scenario with storage capacity reaching 18 GW in 2050."]
+        "desc": [
+          "A poor outlook for value addition in biomass use. Only 1.77 GW capacity for electricity and 6% production of liquid fuel from residue(2050).",
+          "A favourable regime raises use of biomass. 2.39 GW capacity for electricity and 13% production of liquid fuels from residue. (2050)",
+          "A relatively high growth in biomass use value addition. 2.82 GW in electricity and 19% production of liquid fuels from residue(2050).",
+          "A aggressive scenario takes biomass value addition to very high levels. 3.32 GW in electricity and 33% for liquid fuels from residue (2050)."
+        ]
       },
       {
-        id: 57,
-        name: "Grid reliability",
-        note: "Not supported by the calculation API yet",
-        levels: {
-          s1: 1,
-          bau: 2,
-          s3: 3,
-          s4: 4,
-          saved: 2
+        "id": 24,
+        "name": "1st and 2nd gen biofuels",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 1
         },
-        desc: ["", "", "", ""]
+        "desc": [
+          "A poor scenario with production of 1st/2nd Gen biofuel reaching only 87 ktoe per yr. (2050).",
+          "An improved outlook, leading to 347 ktoe per year of biofuel production (2050).",
+          "An aggressive growth in biofuel production reaching 917 ktoe per year(2050).",
+          "A highly optimistic scenario increases production to 1638 ktoe per year (2050)."
+        ]
+      },
+      {
+        "id": 25,
+        "name": "Algae biofuels",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 1
+        },
+        "desc": [
+          "No Micro and Macro Algae  development.",
+          "No Micro and Macro Algae  development.",
+          "Microalgal based biofuel production of 17.3 ktoe/yr. and liquid fuel production of 3.6 ktoe/yr. (2050).",
+          "Assumes a optimistic scenario with microalgal based biofuel production reaching 64 ktoe/yr. and liquid fuel production reaching 28.1 ktoe/yr. (2050)."
+        ]
+      },
+      {
+        "id": 26,
+        "name": "Energy from waste",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 1
+        },
+        "desc": [
+          "Assumes a slow growth reaching to 73 MW capacity by 2050",
+          "Installed capacity reaches to 114 MW by 2050",
+          "A faster growth with installed capacity reaching 147 MW in 2050.",
+          "Assumes a highly optimistic scenario where installed capacity reaches to 168 MW by 2050."
+        ]
+      },
+      {
+        "id": 27,
+        "name": "Hydrogen for transport",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 1
+        },
+        "desc": [
+          "95% of the required Hydrogen is produced from coal reforming and remaining 5 % from gas reforming in 2050.",
+          "60% of the required hydrogen from Gas reforming, 30% by Coal gasification and 10 % by electrolysis in 2050.",
+          "50% of the required Hydrogen is produced from electrolysis, 40 % from coal gasification, each 5% by gas reforming and biomass gasification in 2050.",
+          "80% of the required Hydrogen is produced from Electrolysis,10% by Biogas, each 5 % by coal gasification and gas reforming in 2050."
+        ]
+      }
+    ]
+  },
+  {
+    "group": "Grid",
+    "color": "#475569",
+    "levers": [
+      {
+        "id": 55,
+        "name": "Transmission and distribution losses",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 1
+        },
+        "desc": [
+          "Improvement in T&D losses is slow. It reduces to 8 % in 2050.",
+          "A moderate reduction in T&D losses are considered as they reach 7% by 2050.",
+          "T&D losses reduces to 6.2% in 2050.",
+          "The T&D loses are reduced to 5.4% by 2050"
+        ]
+      },
+      {
+        "id": 56,
+        "name": "Energy storage",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 1
+        },
+        "desc": [
+          "Storage grows slowly, rises to 3.2 GW by 2050.",
+          "Storage grows at higher rate and reaches 7.5 GW by 2050.",
+          "High growth scenario with storage capacity reaching 14 GW by 2050.",
+          "Highly optimistic scenario with storage capacity reaching 18 GW in 2050."
+        ]
+      },
+      {
+        "id": 57,
+        "name": "Grid reliability",
+        "note": "Not supported by the calculation API yet",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
+        },
+        "desc": [
+          "",
+          "",
+          "",
+          ""
+        ]
       }
     ]
   }
 ];
+
+export const leverGroups = [...demandGroups, ...supplyGroups];
 export const allLevers = leverGroups.flatMap((group) => group.levers);
 export const levelsFor = (key) => Object.fromEntries(allLevers.map((lever) => [lever.id, lever.levels[key]]));

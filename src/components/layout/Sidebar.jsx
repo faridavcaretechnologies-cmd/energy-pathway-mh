@@ -1,9 +1,9 @@
 import { useState } from "react";
 import LeverGroup from "../levers/LeverGroup";
-import { leverGroups } from "../../data/levers";
+import { demandGroups, supplyGroups } from "../../data/levers";
 import { SCENARIOS } from "../../data/baseData";
 const Sidebar = ({ isOpen, levels, gdpCase, scenarioKey, changedCount, onLeverChange, onGdpChange, onScenarioChange, onClose }) => {
-  const [openGroup, setOpenGroup] = useState(leverGroups[0].group);
+  const [openGroup, setOpenGroup] = useState(demandGroups[0].group);
   return (
     <>
       {isOpen && <div className="overlay" onClick={onClose} />}
@@ -46,7 +46,18 @@ const Sidebar = ({ isOpen, levels, gdpCase, scenarioKey, changedCount, onLeverCh
           </div>
           <p className="mt-[8px] text-[12px] leading-[1.45] text-[#5F6F7A]">{scenarioKey ? SCENARIOS[scenarioKey].desc : "Custom pathway: a mix of lever levels you set."}</p>
         </div>
-        {leverGroups.map((group) => (
+
+        <div className="border-t border-[#EEF2F4] bg-[#F8FAFB] px-[16px] py-[10px]">
+          <p className="text-[12px] font-bold uppercase tracking-wider text-[#5F6F7A]">Demand</p>
+        </div>
+        {demandGroups.map((group) => (
+          <LeverGroup key={group.group} group={group} levels={levels} isOpen={openGroup === group.group} onToggle={() => setOpenGroup(openGroup === group.group ? null : group.group)} onChange={onLeverChange} />
+        ))}
+
+        <div className="border-t border-[#EEF2F4] bg-[#F8FAFB] px-[16px] py-[10px]">
+          <p className="text-[12px] font-bold uppercase tracking-wider text-[#5F6F7A]">Supply</p>
+        </div>
+        {supplyGroups.map((group) => (
           <LeverGroup key={group.group} group={group} levels={levels} isOpen={openGroup === group.group} onToggle={() => setOpenGroup(openGroup === group.group ? null : group.group)} onChange={onLeverChange} />
         ))}
       </aside>
