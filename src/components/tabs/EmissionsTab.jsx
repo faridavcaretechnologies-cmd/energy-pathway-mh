@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContai
 import StatCard from "../common/StatCard";
 import ChartCard from "../common/ChartCard";
 import ChartTooltip from "../common/ChartTooltip";
-import ChangeText from "../common/ChangeText";
+// import ChangeText from "../common/ChangeText";
 // import DataTable from "../common/DataTable";
 // import LeverEffects from "../sections/LeverEffects";
 import { axisProps, chartMargin, gridProps, legendProps } from "../common/chartTheme";
@@ -29,7 +29,7 @@ const SimpleLines = ({ rows, lines, unit, digits = 1, dual }) => (
   </div>
 );
 const EmissionsTab = ({ result, bau, levels, gdpCase, scenarioKey }) => {
-  const isBau = scenarioKey === "bau";
+// const isBau = scenarioKey === "bau";
   // const label = scenarioKey ? SCENARIOS[scenarioKey].name : "Your pathway";
   // const lineColor = scenarioKey ? SCENARIOS[scenarioKey].color : colors.blue;
   // const cooking = cookingFor(levels);
@@ -39,9 +39,7 @@ const EmissionsTab = ({ result, bau, levels, gdpCase, scenarioKey }) => {
   // const totalBau = integrate(bau.emissions);
   const sum = (arr) => (arr || []).reduce((acc, val) => acc + (Number(val) || 0), 0);
   const totalEmissions = sum(result.emissions);
-  const totalBauEmissions = sum(bau.emissions);
   const totalPerCapita = sum(result.emissionsPerPerson);
-  const totalBauPerCapita = sum(bau.emissionsPerPerson);
 
   /*
   const effects = useMemo(() => {
@@ -87,14 +85,12 @@ const EmissionsTab = ({ result, bau, levels, gdpCase, scenarioKey }) => {
           label="Total Emissions 2021–2050"
           value={formatNumber(totalEmissions, 2)}
           unit="MtCO₂e"
-          note={<ChangeText value={totalEmissions} base={totalBauEmissions} isSame={isBau} suffix="vs BAU" />}
           color={colors.red}
         />
         <StatCard
           label="Per Capita Emissions 2021–2050"
           value={formatNumber(totalPerCapita, 2)}
           unit="tCO₂e / person"
-          note={<ChangeText value={totalPerCapita} base={totalBauPerCapita} isSame={isBau} suffix="vs BAU" />}
           color={colors.blue}
         />
         {/* <StatCard label="Cooking energy in 2050" value={formatNumber(cooking.energy[LAST], 1)} unit="TWh" note={<ChangeText value={cooking.energy[LAST]} base={cookingBau.energy[LAST]} isSame={isBau} />} color={colors.orange} /> */}

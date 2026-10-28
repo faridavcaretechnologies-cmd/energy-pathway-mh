@@ -12,7 +12,7 @@ import StaticLineChart from "../common/StaticLineChart";
 import { LEVEL_DATA } from "../../data/levelData";
 // import { supplyViews } from "../../data/sectorViews";
 import { cleanColors, colors, supplyColors } from "../../data/colors";
-import { formatNumber, timesText } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 const SupplyTab = ({ result, levels }) => {
   const [view] = useState("supply");
   const { supply, supplyTotal, cleanSources } = result;
@@ -52,7 +52,7 @@ const SupplyTab = ({ result, levels }) => {
   return (
     <>
       <div className="stat_grid">
-        <StatCard label="Primary supply in 2050" value={formatNumber(supplyTotal[last])} unit="TWh" note={timesText(supplyTotal)} color={colors.green} />
+        <StatCard label="Primary supply in 2050" value={formatNumber(supplyTotal[last])} unit="TWh" color={colors.green} />
         {/* <StatCard label="Coal share of supply" value={formatNumber(result.coalShare[last])} unit="%" note={`Was ${formatNumber((BASE.supply.coal[0] / supplyTotal[0]) * 100)}% in 2021`} color={colors.red} />
         <StatCard label="Clean share of supply" value={formatNumber(result.cleanShare[last])} unit="%" note={`Was ${formatNumber((BASE.supply.clean[0] / supplyTotal[0]) * 100)}% in 2021`} color={colors.blue} />
         <StatCard label="Renewables in electricity" value={formatNumber(renewableShare[last], 1)} unit="%" note={`Was ${formatNumber(renewableShare[0], 1)}% in 2021`} color={colors.orange} /> */}
