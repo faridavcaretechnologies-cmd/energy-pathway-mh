@@ -52,7 +52,7 @@ const buildBody = (levels, gdpCase) => {
       coalEfficiency: levels[7] ?? 1,
       ccsTechnology: levels[9] ?? 1,
       ccsPowerStations: levels[9] ?? 1,
-      ccsFuelMix: 1,
+      ccsFuelMix: levels[10] ?? 1,
       nuclear: levels[11] ?? 1,
       largeHydro: levels[12] ?? 1,
       solarPV: levels[13] ?? 1,

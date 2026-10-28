@@ -414,6 +414,23 @@ export const supplyGroups = [
         ]
       },
       {
+        "id": 10,
+        "name": "CCS fuel mix",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
+        },
+        "desc": [
+          "Level 1: Minimal clean fuel share in CCS fuel mix.",
+          "Level 2: Moderate clean fuel share in CCS fuel mix.",
+          "Level 3: Higher clean fuel share in CCS fuel mix.",
+          "Level 4: Maximum clean fuel share in CCS fuel mix."
+        ]
+      },
+      {
         "id": 11,
         "name": "Nuclear power",
         "levels": {
