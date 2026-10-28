@@ -185,6 +185,33 @@ button:focus-visible {
   color: #0F1B24;
 }
 
+.sidebar_category_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 8px 16px;
+  margin-top: 12px;
+  border-top: 1px solid #E2E8F0;
+}
+
+.sidebar_category_title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #475569;
+  margin: 0;
+}
+
+.sidebar_category_badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748B;
+  background-color: #F1F5F9;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
 .segment_group {
   display: grid;
   gap: 3px;

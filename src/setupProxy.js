@@ -4,7 +4,7 @@
 // Production still needs the backend to allow the real site's origin.
 const { createProxyMiddleware } = require("http-proxy-middleware");
 
-const TARGET = process.env.API_PROXY_TARGET || "http://82.112.234.108:3006";
+const TARGET = process.env.API_PROXY_TARGET || "http://82.112.234.108:3005";
 
 module.exports = function setupProxy(app) {
   app.use(

@@ -1,17 +1,17 @@
-import { useMemo } from "react";
+// import { useMemo } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import StatCard from "../common/StatCard";
 import ChartCard from "../common/ChartCard";
 import ChartTooltip from "../common/ChartTooltip";
 import ChangeText from "../common/ChangeText";
-import DataTable from "../common/DataTable";
-import LeverEffects from "../sections/LeverEffects";
+// import DataTable from "../common/DataTable";
+// import LeverEffects from "../sections/LeverEffects";
 import { axisProps, chartMargin, gridProps, legendProps } from "../common/chartTheme";
-import { BASE, SCENARIOS, YEARS } from "../../data/baseData";
-import { allLevers, levelsFor } from "../../data/levers";
+import { BASE, YEARS } from "../../data/baseData";
+// import { allLevers, levelsFor } from "../../data/levers";
 import { colors } from "../../data/colors";
-import { cookingFor, integrate, runModel } from "../../data/model";
-import { formatNumber, formatSigned } from "../../utils/format";
+import { integrate } from "../../data/model";
+import { formatNumber } from "../../utils/format";
 const LAST = YEARS.length - 1;
 const SimpleLines = ({ rows, lines, unit, digits = 1, dual }) => (
   <div className="chart_box">
@@ -30,11 +30,15 @@ const SimpleLines = ({ rows, lines, unit, digits = 1, dual }) => (
 );
 const EmissionsTab = ({ result, bau, levels, gdpCase, scenarioKey }) => {
   const isBau = scenarioKey === "bau";
-  const label = scenarioKey ? SCENARIOS[scenarioKey].name : "Your pathway";
-  const lineColor = scenarioKey ? SCENARIOS[scenarioKey].color : colors.blue;
-  const cooking = cookingFor(levels);
-  const cookingBau = cookingFor(levelsFor("bau"));
-  const avoided = integrate(bau.emissions) - integrate(result.emissions);
+  // const label = scenarioKey ? SCENARIOS[scenarioKey].name : "Your pathway";
+  // const lineColor = scenarioKey ? SCENARIOS[scenarioKey].color : colors.blue;
+  // const cooking = cookingFor(levels);
+  // const cookingBau = cookingFor(levelsFor("bau"));
+  // const avoided = integrate(bau.emissions) - integrate(result.emissions);
+  const totalCumulative = integrate(result.emissions);
+  const totalBau = integrate(bau.emissions);
+
+  /*
   const effects = useMemo(() => {
     const base = levelsFor("bau");
     return allLevers
@@ -42,19 +46,22 @@ const EmissionsTab = ({ result, bau, levels, gdpCase, scenarioKey }) => {
       .map((lever) => ({ id: lever.id, name: lever.name, from: lever.levels.bau, to: levels[lever.id], delta: runModel({ ...base, [lever.id]: levels[lever.id] }, gdpCase).emissions[LAST] - bau.emissions[LAST] }))
       .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
   }, [levels, gdpCase, bau]);
+  */
+
   const rows = YEARS.map((year, i) => ({
     year,
     bau: bau.emissions[i],
     current: result.emissions[i],
-    cookBau: cookingBau.energy[i],
-    cook: cooking.energy[i],
+    // cookBau: cookingBau.energy[i],
+    // cook: cooking.energy[i],
     gsdp: result.gdp[i] / 1000,
     population: BASE.pop[i],
     intensity: result.intensity[i],
     perPerson: result.energyPerPerson[i],
-    emissionsPerPerson: result.emissionsPerPerson[i],
-    ...Object.fromEntries(Object.entries(SCENARIOS).map(([key, scenario]) => [key, scenario.emis[i]]))
+    emissionsPerPerson: result.emissionsPerPerson[i]
   }));
+
+  /*
   const tableRows = YEARS.map((year, i) => ({ year, emissions: result.emissions[i], emissionsChange: result.emissions[i] - bau.emissions[i], cookEnergy: cooking.energy[i], cookEnergyChange: cooking.energy[i] - cookingBau.energy[i], cookEmissions: cooking.emissions[i], cookEmissionsChange: cooking.emissions[i] - cookingBau.emissions[i] }));
   const toneClass = (value) => (value < -0.005 ? "text_good" : value > 0.005 ? "text_bad" : "text_muted");
   const columns = [
@@ -66,23 +73,57 @@ const EmissionsTab = ({ result, bau, levels, gdpCase, scenarioKey }) => {
     { key: "cookEmissions", label: "Cooking emissions (MtCO₂e)", render: (row) => formatNumber(row.cookEmissions, 2) },
     { key: "cookEmissionsChange", label: "Change vs BAU", render: (row) => formatSigned(row.cookEmissionsChange, 2), className: (row) => toneClass(row.cookEmissionsChange) }
   ];
+  */
+
   return (
     <>
       <div className="stat_grid">
-        <StatCard label="Emissions in 2050" value={formatNumber(result.emissions[LAST])} unit="MtCO₂e" note={<ChangeText value={result.emissions[LAST]} base={bau.emissions[LAST]} isSame={isBau} />} color={colors.red} />
-        <StatCard label={avoided >= 0 ? "Emissions avoided, 2021–2050" : "Extra emissions, 2021–2050"} value={formatNumber(Math.abs(avoided / 1000), 2)} unit="GtCO₂e" note={isBau ? "Compared with BAU" : "Cumulative, against BAU (approx.)"} color={colors.green} />
-        <StatCard label="Cooking energy in 2050" value={formatNumber(cooking.energy[LAST], 1)} unit="TWh" note={<ChangeText value={cooking.energy[LAST]} base={cookingBau.energy[LAST]} isSame={isBau} />} color={colors.orange} />
-        <StatCard label="Clean share of supply, 2050" value={formatNumber(result.cleanShare[LAST], 1)} unit="%" note={<ChangeText value={result.cleanShare[LAST]} base={bau.cleanShare[LAST]} lowerIsBetter={false} isSame={isBau} />} color={colors.blue} />
+        <StatCard
+          label="Total Emissions 2021–2050"
+          value={formatNumber(totalCumulative / 1000, 2)}
+          unit="GtCO₂e"
+          note={<ChangeText value={totalCumulative} base={totalBau} isSame={isBau} />}
+          color={colors.red}
+        />
+        <StatCard
+          label="Per Capita Emissions 2021–2050"
+          value={formatNumber(result.emissionsPerPerson[LAST], 2)}
+          unit="tCO₂e / person"
+          note={`Was ${formatNumber(result.emissionsPerPerson[0], 2)} in 2021`}
+          color={colors.blue}
+        />
+        {/* <StatCard label="Cooking energy in 2050" value={formatNumber(cooking.energy[LAST], 1)} unit="TWh" note={<ChangeText value={cooking.energy[LAST]} base={cookingBau.energy[LAST]} isSame={isBau} />} color={colors.orange} /> */}
+        {/* <StatCard label="Clean share of supply, 2050" value={formatNumber(result.cleanShare[LAST], 1)} unit="%" note={<ChangeText value={result.cleanShare[LAST]} base={bau.cleanShare[LAST]} lowerIsBetter={false} isSame={isBau} />} color={colors.blue} /> */}
       </div>
-      <div className="content_grid lg:grid-cols-[1.6fr_1fr]">
+
+      <div className="content_grid">
+        {/* Total Emissions 2021–2050 (bar chart) */}
+        <ChartCard title="Total Emissions 2021–2050" subtitle="Greenhouse gas emissions trajectory" unit="MtCO₂e">
+          <div className="chart_box">
+            <ResponsiveContainer>
+              <BarChart data={rows} margin={chartMargin}>
+                <CartesianGrid {...gridProps} />
+                <XAxis dataKey="year" {...axisProps} />
+                <YAxis {...axisProps} />
+                <Tooltip content={<ChartTooltip unit="MtCO₂e" digits={1} />} cursor={{ fill: "#F4F6F8" }} />
+                <Bar dataKey="current" name="Total Emissions" fill={colors.red} radius={[5, 5, 0, 0]} maxBarSize={34} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </ChartCard>
+
+        {/* Per Capita Emissions 2021–2050 (line chart) */}
+        <ChartCard title="Per Capita Emissions 2021–2050" subtitle="Emissions per person from 2021 to 2050" unit="tCO₂e / person">
+          <SimpleLines rows={rows} unit="tCO₂e" digits={2} lines={[{ key: "emissionsPerPerson", name: "Per Capita Emissions", color: colors.blue, width: 2.5 }]} />
+        </ChartCard>
+
+        {/* Previous charts commented out:
         <ChartCard title="Greenhouse gas emissions" subtitle={isBau ? "BAU baseline trajectory" : `${label} against the BAU baseline`} unit="MtCO₂e / year">
           <SimpleLines rows={rows} unit="Mt" lines={[{ key: "bau", name: "BAU baseline", color: "#64748B", dashed: true }, { key: "current", name: label, color: lineColor, width: 2.5 }]} />
         </ChartCard>
         <ChartCard title="What your changes do" subtitle="Effect of each changed lever on 2050 emissions" unit="MtCO₂e">
           <LeverEffects effects={effects} />
         </ChartCard>
-      </div>
-      <div className="content_grid mt-[12px] lg:mt-[16px]">
         <ChartCard title="All four scenarios" subtitle="Emissions trajectories side by side" unit="MtCO₂e / year">
           <SimpleLines rows={rows} unit="Mt" lines={[...Object.entries(SCENARIOS).map(([key, scenario]) => ({ key, name: scenario.name, color: scenario.color, dashed: key === "bau", width: 1.6, noDot: true })), { key: "current", name: "Your pathway", color: "#0F1B24", width: 3 }]} />
         </ChartCard>
@@ -114,6 +155,7 @@ const EmissionsTab = ({ result, bau, levels, gdpCase, scenarioKey }) => {
         <ChartCard title="Emissions per person" subtitle={`${label} pathway`} unit="tCO₂e / person">
           <SimpleLines rows={rows} unit="t" digits={2} lines={[{ key: "emissionsPerPerson", name: "Per person", color: colors.red, width: 2.5 }]} />
         </ChartCard>
+        */}
       </div>
     </>
   );

@@ -5,7 +5,7 @@ export const sectorGroups = [
     name: "Transport",
     icon: "bus",
     items: [
-      { id: "pkm", label: "Km per person", type: "level" },
+      // { id: "pkm", label: "Km per person", type: "level" },
       { id: "ptot", label: "Passenger demand", type: "level" },
       { id: "modal", label: "Passenger mode share", type: "stack", lever: 35, title: "Modal share of passenger transport", subtitle: "2021 and 2050 by ambition level. ✓ = your lever setting", unit: "% of passenger-km", src: "XII.a-ND,KS §2.3", series: { Road: [87.2, 89, 86.5, 83, 80], Rail: [11.3, 10, 12, 13, 15], Air: [1.5, 1, 1.5, 4, 5] }, colors: [colors.slate, colors.blue, colors.violet] },
       { id: "pp", label: "Public vs private", type: "stack", lever: 36, title: "Public vs private road transport", subtitle: "Share of road distance: 2021 and 2050 by ambition level. ✓ = your lever setting", unit: "% of road distance", src: "XII.a-ND,KS §2.4", series: { "Public (bus)": [60, ...TRANSPORT.pp.public.map((v) => v * 100)], "Private (car, 2W, 3W, taxi)": [40, ...TRANSPORT.pp.private.map((v) => v * 100)] }, colors: [colors.green, colors.slate] },

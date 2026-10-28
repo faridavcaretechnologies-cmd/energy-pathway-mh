@@ -12,8 +12,8 @@ const Sidebar = ({ isOpen, levels, gdpCase, scenarioKey, changedCount, onLeverCh
           <p className="sidebar_title">GDP</p>
           <div className="sidebar_panel">
             <p className="mb-[8px] text-[11px] font-semibold text-[#5F6F7A]">Growth of economy</p>
-            <div className="segment_group grid-cols-4">
-              {[1, 2, 3, 4].map((level) => (
+            <div className="segment_group grid-cols-2">
+              {[1, 2].map((level) => (
                 <button
                   key={level}
                   type="button"
@@ -25,12 +25,7 @@ const Sidebar = ({ isOpen, levels, gdpCase, scenarioKey, changedCount, onLeverCh
               ))}
             </div>
             <p className="mt-[8px] text-[12px] text-[#5F6F7A]">
-              {{
-                1: "Level 1: 10% GDP growth path",
-                2: "Level 2: 8% GDP growth path",
-                3: "Level 3: 6% GDP growth path",
-                4: "Level 4: 4% GDP growth path"
-              }[gdpCase] || `Level ${gdpCase}: GDP growth path`}
+              {Number(gdpCase) === 1 ? "Level 1: medium growth path" : "Level 2: high growth path"}
             </p>
           </div>
         </div>
@@ -47,15 +42,85 @@ const Sidebar = ({ isOpen, levels, gdpCase, scenarioKey, changedCount, onLeverCh
           <p className="mt-[8px] text-[12px] leading-[1.45] text-[#5F6F7A]">{scenarioKey ? SCENARIOS[scenarioKey].desc : "Custom pathway: a mix of lever levels you set."}</p>
         </div>
 
-        <div className="border-t border-[#EEF2F4] bg-[#F8FAFB] px-[16px] py-[10px]">
-          <p className="text-[12px] font-bold uppercase tracking-wider text-[#5F6F7A]">Demand</p>
+        <div
+          className="sidebar_category_header"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "16px 16px 8px 16px",
+            marginTop: "12px",
+            borderTop: "1px solid #E2E8F0"
+          }}
+        >
+          <span
+            className="sidebar_category_title"
+            style={{
+              fontSize: "12px",
+              fontWeight: 700,
+              letterSpacing: "0.06em",
+              textTransform: "uppercase",
+              color: "#475569",
+              margin: 0
+            }}
+          >
+            Demand
+          </span>
+          <span
+            className="sidebar_category_badge"
+            style={{
+              fontSize: "11px",
+              fontWeight: 600,
+              color: "#64748B",
+              backgroundColor: "#F1F5F9",
+              padding: "2px 8px",
+              borderRadius: "10px"
+            }}
+          >
+            5 sectors
+          </span>
         </div>
         {demandGroups.map((group) => (
           <LeverGroup key={group.group} group={group} levels={levels} isOpen={openGroup === group.group} onToggle={() => setOpenGroup(openGroup === group.group ? null : group.group)} onChange={onLeverChange} />
         ))}
 
-        <div className="border-t border-[#EEF2F4] bg-[#F8FAFB] px-[16px] py-[10px]">
-          <p className="text-[12px] font-bold uppercase tracking-wider text-[#5F6F7A]">Supply</p>
+        <div
+          className="sidebar_category_header"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "16px 16px 8px 16px",
+            marginTop: "12px",
+            borderTop: "1px solid #E2E8F0"
+          }}
+        >
+          <span
+            className="sidebar_category_title"
+            style={{
+              fontSize: "12px",
+              fontWeight: 700,
+              letterSpacing: "0.06em",
+              textTransform: "uppercase",
+              color: "#475569",
+              margin: 0
+            }}
+          >
+            Supply
+          </span>
+          <span
+            className="sidebar_category_badge"
+            style={{
+              fontSize: "11px",
+              fontWeight: 600,
+              color: "#64748B",
+              backgroundColor: "#F1F5F9",
+              padding: "2px 8px",
+              borderRadius: "10px"
+            }}
+          >
+            3 sectors
+          </span>
         </div>
         {supplyGroups.map((group) => (
           <LeverGroup key={group.group} group={group} levels={levels} isOpen={openGroup === group.group} onToggle={() => setOpenGroup(openGroup === group.group ? null : group.group)} onChange={onLeverChange} />

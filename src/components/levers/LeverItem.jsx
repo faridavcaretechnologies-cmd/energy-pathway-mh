@@ -1,6 +1,7 @@
 import { ChevronIcon } from "../common/Icons";
 const LeverItem = ({ lever, level, color, isOpen, onToggle, onChange }) => {
-  const changed = level !== lever.levels.bau;
+  const isDisabled = lever.disabled || lever.id === 44 || lever.id === 45;
+  const changed = !isDisabled && level !== lever.levels.bau;
   return (
     <div className={`lever_item ${changed ? "lever_item_changed" : ""}`} style={{ borderLeftColor: color }}>
       <button type="button" className="lever_item_header" onClick={onToggle} aria-expanded={isOpen}>
@@ -8,22 +9,29 @@ const LeverItem = ({ lever, level, color, isOpen, onToggle, onChange }) => {
           <span className="block text-[13px] font-medium leading-[1.3] text-[#0F1B24]">{lever.name}</span>
           {lever.note && <span className="block text-[11px] text-[#9A5B00]">{lever.note}</span>}
         </span>
-        <span className={`level_badge ${changed ? "level_badge_changed" : ""}`}>{level}</span>
+        {!isDisabled && <span className={`level_badge ${changed ? "level_badge_changed" : ""}`}>{level}</span>}
         <span className="text-[#5F6F7A]"><ChevronIcon open={isOpen} /></span>
       </button>
       {isOpen && (
         <div className="px-[10px] pb-[10px]">
           <div className="flex gap-[4px]">
             {lever.desc.map((_, index) => (
-              <button key={index} type="button" onClick={() => onChange(lever.id, index + 1)} className={`level_button ${level === index + 1 ? "level_button_active" : ""}`} aria-label={`${lever.name}, level ${index + 1}`}>
+              <button
+                key={index}
+                type="button"
+                disabled={isDisabled}
+                onClick={() => !isDisabled && onChange(lever.id, index + 1)}
+                className={`level_button ${!isDisabled && level === index + 1 ? "level_button_active" : ""} ${isDisabled ? "opacity-40 cursor-not-allowed pointer-events-none" : ""}`}
+                aria-label={`${lever.name}, level ${index + 1}`}
+              >
                 {index + 1}
-                {lever.levels.bau === index + 1 && <span className="level_base_dot" title="BAU level" />}
+                {!isDisabled && lever.levels.bau === index + 1 && <span className="level_base_dot" title="BAU level" />}
               </button>
             ))}
           </div>
           <ul className="mt-[8px] space-y-[6px]">
             {lever.desc.map((text, index) => (
-              <li key={index} className={`level_description ${level === index + 1 ? "level_description_active" : ""}`}>
+              <li key={index} className={`level_description ${!isDisabled && level === index + 1 ? "level_description_active" : ""}`}>
                 <span className="level_number">{index + 1}</span>
                 <span className={text ? "" : "italic text-[#8C99A3]"}>{text || "No description in the model"}</span>
               </li>

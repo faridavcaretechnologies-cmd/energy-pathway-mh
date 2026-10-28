@@ -114,7 +114,7 @@ export const demandGroups = [
     "levers": [
       {
         "id": 41,
-        "name": "Urban planning",
+        "name": "Residential urban planning",
         "levels": {
           "s1": 1,
           "bau": 2,
@@ -129,8 +129,43 @@ export const demandGroups = [
         ]
       },
       {
+        "id": 42,
+        "name": "Efficient Residential home envelopes",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 4
+        },
+        "desc": [
+          "Assumes poor compliance to building efficiency standards i.e. ECBC code. In 2050, penetration of smart buildings interventions in (1) Residential buildings: (High rise, Horizontal Development, Affordable Housing)= (11%, 5%, 0%) (2) Commercial buildings: 25% compliant buildings",
+          "Assumes a rising compliance of building efficiency standards i.e. ECBC code. In 2050, penetration of smart buildings interventions in (1) Residential buildings: (High rise, Horizontal Development, Affordable Housing)= (54%, 43%, 0%) (2) Commercial buildings: 50% compliant buildings",
+          "Assumes aggressive adoption of building efficiency standards i.e. ECBC code. In 2050, penetration of smart buildings interventions in (1) Residential buildings: (High rise, Horizontal Development, Affordable Housing)= (81%, 60%, 0%) (2) Commercial buildings: 75% compliant buildings",
+          "Assumes mandatory compliance of building efficiency standards i.e. ECBC code. In 2050, penetration of smart buildings interventions in (1) Residential buildings: (High rise, Horizontal Development, Affordable Housing)= (98%, 87%, 0%) (2) Commercial buildings: 100% compliant buildings"
+        ]
+      },
+      {
+        "id": 43,
+        "name": "Efficient Residential home lighting and appliances",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 4
+        },
+        "desc": [
+          "Assumes no improvement. (1) Residential- Configuration of Low (L), Medium (M) and High (H) efficiency devices: (78%,15%,7%) in 2050. Configuration of lighting devices: (Incandescent bulbs, Tube lights, CFL, LED): (0%, 10%, 0%, 90%) in 2050. (2) Commercial- Configuration of (L,M,H)= (50%,50%,0%) in 2050.",
+          "Assumes an increased adoption of efficient devices. (1) Residential- Configuration of Low (L), Medium (M) and High (H) efficiency devices: (42%,39%,19%) in 2050. Configuration of lighting devices: (Incandescent bulbs, Tube lights, CFL, LED): (11.7%, 7.9%, 0%, 80.5%) in 2035. 100% LED from 2040 onwards. (2) Commercial- Configuration of (L,M,H)= (20%,50%,30%) in 2050.",
+          "Assumes an aggressive uptake of highly efficient devices. (1) Residential- Configuration of Low (L), Medium (M) and High (H) efficiency devices: (12%,40%,48%) in 2050. Configuration of lighting devices: (Incandescent bulbs, Tube lights, CFL, LED): (14.5%, 9.8%, 0%, 75.6%) in 2030. 100% LED from 2035 onwards. (2) Commercial- Configuration of (L,M,H)= (10%,40%,50%) in 2050.",
+          "Assumes a complete market transformation with no low efficient devices. (1) Residential- Configuration of Low (L), Medium (M) and High (H) efficiency devices: (2%,12%,86%) in 2050. Configuration of lighting devices: (Incandescent bulbs, Tube lights, CFL, LED): (19.4%, 13.1%, 0.05%, 67.5%) in 2025. 100% LED from 2030 onwards. (2) Commercial- Configuration of (L,M,H)=(0%,20%,80%) in 2050."
+        ]
+      },
+      {
         "id": 44,
         "name": "Efficient commercial envelopes",
+        "disabled": true,
         "levels": {
           "s1": 1,
           "bau": 2,
@@ -139,15 +174,16 @@ export const demandGroups = [
           "saved": 2
         },
         "desc": [
-          "",
-          "",
-          "",
-          ""
+          "Assumes 25% of commercial buildings are ECBC compliant by 2050.",
+          "Assumes 50% of commercial buildings are ECBC compliant by 2050.",
+          "Assumes 75% of commercial buildings are ECBC compliant by 2050.",
+          "Assumes 100% of commercial buildings are ECBC compliant by 2050."
         ]
       },
       {
         "id": 45,
         "name": "Efficient commercial lighting and appliances",
+        "disabled": true,
         "levels": {
           "s1": 1,
           "bau": 2,
@@ -169,23 +205,6 @@ export const demandGroups = [
     "color": "#EA580C",
     "levers": [
       {
-        "id": 43,
-        "name": "Industrial production",
-        "levels": {
-          "s1": 1,
-          "bau": 4,
-          "s3": 3,
-          "s4": 4,
-          "saved": 4
-        },
-        "desc": [
-          "Level 1: Slow industrial output expansion.",
-          "Level 2: Moderate industrial output expansion.",
-          "Level 3: Robust industrial production growth.",
-          "Level 4: Maximum industrial production trajectory."
-        ]
-      },
-      {
         "id": 46,
         "name": "Industrial energy efficiency",
         "levels": {
@@ -204,36 +223,37 @@ export const demandGroups = [
       },
       {
         "id": 47,
-        "name": "Industrial fuel mix",
+        "name": "Cement fuel switching",
         "levels": {
           "s1": 1,
-          "bau": 2,
-          "s3": 3,
+          "bau": 1,
+          "s3": 1,
           "s4": 4,
           "saved": 2
         },
         "desc": [
-          "Continued reliance on conventional fossil fuels with minimal fuel switching.",
-          "Gradual shift towards cleaner fuels and enhanced waste heat recovery.",
-          "Accelerated adoption of biomass, natural gas, and electrical heating.",
-          "Aggressive decarbonization via electrification, green hydrogen, and advanced biofuels."
+          "Default technology options",
+          "Increased use of waste Heat Recovery",
+          "Increased use of Electricity from the Grid.",
+          "Increased use of Alternate Fuels and Raw Materials"
         ]
       },
       {
         "id": 48,
-        "name": "Industrial technology mix",
+        "name": "Iron and steel fuel switching",
         "levels": {
           "s1": 1,
-          "bau": 2,
-          "s3": 3,
+          "bau": 1,
+          "s3": 1,
           "s4": 4,
           "saved": 2
         },
         "desc": [
-          "Standard baseline industrial equipment and process technologies.",
-          "Adoption of energy-efficient machinery across major subsectors.",
-          "Widespread deployment of Best Available Technologies (BAT).",
-          "Next-generation cutting-edge technologies, deep electrification, and circular material flows."
+          "Default- maximum use of solid fuel.",
+          "Switch to Electric Furnace",
+          "Switch to more Gas based Direct Reduced Iron",
+          "Increased use of Grid electricity.",
+          "Increased use of Scrap"
         ]
       }
     ]
@@ -289,14 +309,13 @@ export const demandGroups = [
           "s1": 1,
           "bau": 1,
           "s3": 1,
-          "s4": 1,
+          "s4": 3,
           "saved": 1
         },
         "desc": [
           "Assumes no external temperature rise till 2050. (Lowest possible of the range)",
           "Assumes a 2 degree Celsius temperature rise till 2050.",
-          "An aggressive scenario assuming a 4 degree Celsius temperature rise till 2050.",
-          "Since the industrial revolution, the world's temperature has risen by almost 1˚C"
+          "An aggressive scenario assuming a 4 degree Celsius temperature rise till 2050."
         ]
       },
       {
@@ -703,4 +722,18 @@ export const supplyGroups = [
 
 export const leverGroups = [...demandGroups, ...supplyGroups];
 export const allLevers = leverGroups.flatMap((group) => group.levers);
-export const levelsFor = (key) => Object.fromEntries(allLevers.map((lever) => [lever.id, lever.levels[key]]));
+export const levelsFor = (key) => {
+  if (key === "s4") {
+    return Object.fromEntries(
+      allLevers.map((lever) => {
+        const count = lever.desc ? lever.desc.length : 4;
+        let lvl = 4;
+        if (count === 3) lvl = 3;
+        else if (count >= 4) lvl = 4;
+        else lvl = Math.min(4, count);
+        return [lever.id, lvl];
+      })
+    );
+  }
+  return Object.fromEntries(allLevers.map((lever) => [lever.id, lever.levels[key]]));
+};

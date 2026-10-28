@@ -4,10 +4,10 @@ const SECTORS = ["Industry", "Transport", "Buildings", "Agriculture", "Cooking"]
 const RAMP = YEARS.map((year) => (year - 2021) / 29);
 const LAST = YEARS.length - 1;
 const sum = (list) => list.reduce((total, value) => total + value, 0);
-export const gdpFactor = (gdpCase = 4) => {
+export const gdpFactor = (gdpCase = 2) => {
   const factors = [1];
-  const rates = GDP_GROWTH[gdpCase] || GDP_GROWTH[4] || GDP_GROWTH.high;
-  const baseRates = GDP_GROWTH[1] || GDP_GROWTH.high;
+  const rates = GDP_GROWTH[gdpCase] || (Number(gdpCase) === 1 ? GDP_GROWTH.medium : GDP_GROWTH.high);
+  const baseRates = GDP_GROWTH.high;
   GDP_STEPS.forEach((steps, k) => factors.push(factors[k] * Math.pow((1 + rates[k]) / (1 + baseRates[k]), steps)));
   return factors;
 };
@@ -27,6 +27,7 @@ const runRaw = (levels, gdpCase) => {
   allLevers.forEach((lever) => {
     const effect = EFFECT[lever.id];
     if (!effect) return;
+    if (lever.id === 44 || lever.id === 45) return; // whatever selected, pass 0 effect
     const current = levels[lever.id];
     const down = lever.levels.bau - current;
     const up = current - lever.levels.bau;
