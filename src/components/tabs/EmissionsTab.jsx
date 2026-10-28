@@ -10,9 +10,9 @@ import { axisProps, chartMargin, gridProps, legendProps } from "../common/chartT
 import { BASE, YEARS } from "../../data/baseData";
 // import { allLevers, levelsFor } from "../../data/levers";
 import { colors } from "../../data/colors";
-import { integrate } from "../../data/model";
+// import { integrate } from "../../data/model";
 import { formatNumber } from "../../utils/format";
-const LAST = YEARS.length - 1;
+// const LAST = YEARS.length - 1;
 const SimpleLines = ({ rows, lines, unit, digits = 1, dual }) => (
   <div className="chart_box">
     <ResponsiveContainer>
@@ -35,8 +35,13 @@ const EmissionsTab = ({ result, bau, levels, gdpCase, scenarioKey }) => {
   // const cooking = cookingFor(levels);
   // const cookingBau = cookingFor(levelsFor("bau"));
   // const avoided = integrate(bau.emissions) - integrate(result.emissions);
-  const totalCumulative = integrate(result.emissions);
-  const totalBau = integrate(bau.emissions);
+  // const totalCumulative = integrate(result.emissions);
+  // const totalBau = integrate(bau.emissions);
+  const sum = (arr) => (arr || []).reduce((acc, val) => acc + (Number(val) || 0), 0);
+  const totalEmissions = sum(result.emissions);
+  const totalBauEmissions = sum(bau.emissions);
+  const totalPerCapita = sum(result.emissionsPerPerson);
+  const totalBauPerCapita = sum(bau.emissionsPerPerson);
 
   /*
   const effects = useMemo(() => {
@@ -80,16 +85,16 @@ const EmissionsTab = ({ result, bau, levels, gdpCase, scenarioKey }) => {
       <div className="stat_grid">
         <StatCard
           label="Total Emissions 2021–2050"
-          value={formatNumber(totalCumulative / 1000, 2)}
-          unit="GtCO₂e"
-          note={<ChangeText value={totalCumulative} base={totalBau} isSame={isBau} />}
+          value={formatNumber(totalEmissions, 2)}
+          unit="MtCO₂e"
+          note={<ChangeText value={totalEmissions} base={totalBauEmissions} isSame={isBau} suffix="vs BAU" />}
           color={colors.red}
         />
         <StatCard
           label="Per Capita Emissions 2021–2050"
-          value={formatNumber(result.emissionsPerPerson[LAST], 2)}
+          value={formatNumber(totalPerCapita, 2)}
           unit="tCO₂e / person"
-          note={`Was ${formatNumber(result.emissionsPerPerson[0], 2)} in 2021`}
+          note={<ChangeText value={totalPerCapita} base={totalBauPerCapita} isSame={isBau} suffix="vs BAU" />}
           color={colors.blue}
         />
         {/* <StatCard label="Cooking energy in 2050" value={formatNumber(cooking.energy[LAST], 1)} unit="TWh" note={<ChangeText value={cooking.energy[LAST]} base={cookingBau.energy[LAST]} isSame={isBau} />} color={colors.orange} /> */}
