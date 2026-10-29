@@ -226,8 +226,8 @@ export const demandGroups = [
         "name": "Cement fuel switching",
         "levels": {
           "s1": 1,
-          "bau": 1,
-          "s3": 1,
+          "bau": 2,
+          "s3": 3,
           "s4": 4,
           "saved": 2
         },
@@ -243,8 +243,8 @@ export const demandGroups = [
         "name": "Iron and steel fuel switching",
         "levels": {
           "s1": 1,
-          "bau": 1,
-          "s3": 1,
+          "bau": 2,
+          "s3": 3,
           "s4": 4,
           "saved": 2
         },
@@ -307,8 +307,8 @@ export const demandGroups = [
         "name": "Temperature Rise",
         "levels": {
           "s1": 1,
-          "bau": 1,
-          "s3": 1,
+          "bau": 2,
+          "s3": 3,
           "s4": 3,
           "saved": 1
         },
@@ -739,18 +739,42 @@ export const supplyGroups = [
 
 export const leverGroups = [...demandGroups, ...supplyGroups];
 export const allLevers = leverGroups.flatMap((group) => group.levers);
+const KEY_TO_LEVEL = {
+  s1: 1,
+  1: 1,
+  bau: 2,
+  2: 2,
+  s3: 3,
+  3: 3,
+  s4: 4,
+  4: 4
+};
+
 export const levelsFor = (key) => {
-  if (key === "s4") {
+  const target = KEY_TO_LEVEL[key];
+  if (target != null) {
     return Object.fromEntries(
       allLevers.map((lever) => {
+        if (lever.id === 44 || lever.id === 45) {
+          return [lever.id, 0];
+        }
         const count = lever.desc ? lever.desc.length : 4;
-        let lvl = 4;
-        if (count === 3) lvl = 3;
-        else if (count >= 4) lvl = 4;
-        else lvl = Math.min(4, count);
+        let lvl = target;
+        if (count === 3) {
+          lvl = Math.min(target, 3);
+        } else if (count >= 4) {
+          lvl = Math.min(target, 4);
+        } else {
+          lvl = Math.min(target, count);
+        }
         return [lever.id, lvl];
       })
     );
   }
-  return Object.fromEntries(allLevers.map((lever) => [lever.id, lever.levels[key]]));
+  return Object.fromEntries(
+    allLevers.map((lever) => [
+      lever.id,
+      lever.id === 44 || lever.id === 45 ? 0 : lever.levels?.[key] ?? lever.levels?.bau ?? 2
+    ])
+  );
 };
