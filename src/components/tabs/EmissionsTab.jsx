@@ -7,7 +7,7 @@ import ChartTooltip from "../common/ChartTooltip";
 // import DataTable from "../common/DataTable";
 // import LeverEffects from "../sections/LeverEffects";
 import { axisProps, chartMargin, gridProps, legendProps } from "../common/chartTheme";
-import { BASE, YEARS } from "../../data/baseData";
+import { YEARS } from "../../data/baseData";
 // import { allLevers, levelsFor } from "../../data/levers";
 import { colors } from "../../data/colors";
 // import { integrate } from "../../data/model";
@@ -53,15 +53,9 @@ const EmissionsTab = ({ result, bau, levels, gdpCase, scenarioKey }) => {
 
   const rows = YEARS.map((year, i) => ({
     year,
-    bau: bau.emissions[i],
-    current: result.emissions[i],
-    // cookBau: cookingBau.energy[i],
-    // cook: cooking.energy[i],
-    gsdp: result.gdp[i] / 1000,
-    population: BASE.pop[i],
-    intensity: result.intensity[i],
-    perPerson: result.energyPerPerson[i],
-    emissionsPerPerson: result.emissionsPerPerson[i]
+    bau: bau?.emissions?.[i] ?? 0,
+    current: result?.emissions?.[i] ?? 0,
+    emissionsPerPerson: result?.emissionsPerPerson?.[i] ?? 0
   }));
 
   /*

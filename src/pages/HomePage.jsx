@@ -5,8 +5,8 @@ import DemandTab from "../components/tabs/DemandTab";
 import SupplyTab from "../components/tabs/SupplyTab";
 import EmissionsTab from "../components/tabs/EmissionsTab";
 import { allLevers, levelsFor } from "../data/levers";
-import { matchScenario, runModel } from "../data/model";
-import { BASE, YEARS } from "../data/baseData";
+import { matchScenario } from "../data/model";
+import { YEARS } from "../data/baseData";
 
 // In dev, src/setupProxy.js forwards this to http://82.112.234.108:3005
 const API_URL = "/api/energy-demand";
@@ -78,24 +78,71 @@ const buildBody = (levels, gdpCase) => {
   };
 };
 
-// Put the API's yearly rows into the shape the charts use. Fields the API doesn't send stay local.
-const applyApi = (local, api) => {
-  if (!api) return local;
-  const rawRows = Array.isArray(api.data) ? api.data : (api.series || (api.data && api.data.series) || null);
-  if (!rawRows || !rawRows.length) return local;
+// Function to generate completely empty/zero data structure
+const makeEmptyResult = () => {
+  const zeros = YEARS.map(() => 0);
+  return {
+    demand: {
+      Industry: [...zeros],
+      Transport: [...zeros],
+      Buildings: [...zeros],
+      Agriculture: [...zeros],
+      Cooking: [...zeros]
+    },
+    demandTotal: [...zeros],
+    electricity: {
+      Industry: [...zeros],
+      Residential: [...zeros],
+      Commercial: [...zeros],
+      Agriculture: [...zeros],
+      Others: [...zeros]
+    },
+    electricityTotal: [...zeros],
+    supply: {
+      coal: [...zeros],
+      oil: [...zeros],
+      gas: [...zeros],
+      bio: [...zeros],
+      clean: [...zeros]
+    },
+    supplyTotal: [...zeros],
+    cleanSources: {
+      Solar: [...zeros],
+      Nuclear: [...zeros],
+      Hydro: [...zeros],
+      Wind: [...zeros]
+    },
+    emissions: [...zeros],
+    emissionsPerPerson: [...zeros],
+    cleanShare: [...zeros],
+    coalShare: [...zeros],
+    renewableShare: [...zeros],
+    gdp: [...zeros],
+    intensity: [...zeros],
+    energyPerPerson: [...zeros],
+    capacity: []
+  };
+};
+
+// Put the API's yearly rows into the shape the charts use. If no data, return 0 for all fields.
+const parseApiResponse = (api) => {
+  const empty = makeEmptyResult();
+  if (!api) return empty;
+  const rawRows = Array.isArray(api.data) ? api.data : (Array.isArray(api.series) ? api.series : null);
+  if (!rawRows || !rawRows.length) return empty;
 
   // Align rows to the project's model YEARS if counts differ
-  const rows = rawRows.length === local.demandTotal.length
+  const rows = rawRows.length === YEARS.length
     ? rawRows
     : YEARS.map((year) => {
         const exact = rawRows.find((r) => r.year === year);
         if (exact) return exact;
         const prev = [...rawRows].filter((r) => r.year < year).pop();
         const next = rawRows.find((r) => r.year > year);
-        if (!prev) return next;
-        if (!next) return prev;
+        if (!prev) return next || { year };
+        if (!next) return prev || { year };
         const t = (year - prev.year) / (next.year - prev.year);
-        const interp = (a, b) => (typeof a === "number" && typeof b === "number" ? a + (b - a) * t : (a ?? b));
+        const interp = (a, b) => (typeof a === "number" && typeof b === "number" ? a + (b - a) * t : (a ?? b ?? 0));
         return {
           year,
           Industry: interp(prev.Industry ?? prev.industry, next.Industry ?? next.industry),
@@ -108,21 +155,19 @@ const applyApi = (local, api) => {
           buildings: interp(prev.buildings ?? prev.Buildings, next.buildings ?? next.Buildings),
           agriculture: interp(prev.agriculture ?? prev["Pumps & Tractors"], next.agriculture ?? next["Pumps & Tractors"]),
           cooking: interp(prev.cooking ?? prev.Cooking, next.cooking ?? next.Cooking),
-          industryBreakdown: {
-            bySubsector: {
-              cement: interp(prev.industryBreakdown?.bySubsector?.cement, next.industryBreakdown?.bySubsector?.cement),
-              ironSteel: interp(prev.industryBreakdown?.bySubsector?.ironSteel, next.industryBreakdown?.bySubsector?.ironSteel),
-              fertilizer: interp(prev.industryBreakdown?.bySubsector?.fertilizer, next.industryBreakdown?.bySubsector?.fertilizer),
-              aluminium: interp(prev.industryBreakdown?.bySubsector?.aluminium, next.industryBreakdown?.bySubsector?.aluminium)
-            }
-          },
-          buildingsBreakdown: {
-            residentialLightingAppliances: interp(prev.buildingsBreakdown?.residentialLightingAppliances, next.buildingsBreakdown?.residentialLightingAppliances),
-            commercialLightingAppliances: interp(prev.buildingsBreakdown?.commercialLightingAppliances, next.buildingsBreakdown?.commercialLightingAppliances)
-          },
-          agricultureBreakdown: {
-            electricPumps: interp(prev.agricultureBreakdown?.electricPumps, next.agricultureBreakdown?.electricPumps)
-          },
+          totalEmissions: interp(prev.totalEmissions ?? prev.emissionsMtCO2e ?? prev.emissions, next.totalEmissions ?? next.emissionsMtCO2e ?? next.emissions),
+          perCapitaEmissions: interp(prev.perCapitaEmissions, next.perCapitaEmissions),
+          supplyBalance: prev.supplyBalance && next.supplyBalance ? {
+            coal: interp(prev.supplyBalance.coal, next.supplyBalance.coal),
+            oil: interp(prev.supplyBalance.oil, next.supplyBalance.oil),
+            gas: interp(prev.supplyBalance.gas, next.supplyBalance.gas),
+            bio: interp(prev.supplyBalance.bio, next.supplyBalance.bio),
+            clean: interp(prev.supplyBalance.clean, next.supplyBalance.clean),
+            solar: interp(prev.supplyBalance.solar ?? prev.supplyBalance.Solar, next.supplyBalance.solar ?? next.supplyBalance.Solar),
+            nuclear: interp(prev.supplyBalance.nuclear ?? prev.supplyBalance.Nuclear, next.supplyBalance.nuclear ?? next.supplyBalance.Nuclear),
+            hydro: interp(prev.supplyBalance.hydro ?? prev.supplyBalance.Hydro, next.supplyBalance.hydro ?? next.supplyBalance.Hydro),
+            wind: interp(prev.supplyBalance.wind ?? prev.supplyBalance.Wind, next.supplyBalance.wind ?? next.supplyBalance.Wind)
+          } : (prev.supplyBalance || next.supplyBalance),
           electricityDemand: prev.electricityDemand && next.electricityDemand ? {
             industry: interp(prev.electricityDemand.industry, next.electricityDemand.industry),
             residential: interp(prev.electricityDemand.residential, next.electricityDemand.residential),
@@ -130,149 +175,84 @@ const applyApi = (local, api) => {
             agriculture: interp(prev.electricityDemand.agriculture, next.electricityDemand.agriculture),
             other: interp(prev.electricityDemand.other ?? prev.electricityDemand.Others, next.electricityDemand.other ?? next.electricityDemand.Others),
             total: interp(prev.electricityDemand.total, next.electricityDemand.total)
-          } : (prev.electricityDemand || next.electricityDemand),
-          totalEmissions: interp(prev.totalEmissions ?? prev.emissionsMtCO2e ?? prev.emissions, next.totalEmissions ?? next.emissionsMtCO2e ?? next.emissions),
-          perCapitaEmissions: interp(prev.perCapitaEmissions, next.perCapitaEmissions)
+          } : (prev.electricityDemand || next.electricityDemand)
         };
       });
 
   const col = (fn) => rows.map(fn);
 
-  // Read sectors from API response rows:
+  // Demand
   const demand = {
-    Industry: col((r) => r.industry ?? r.Industry ?? local.demand.Industry[0]),
-    Transport: col((r) => r.transport ?? r.Transport ?? local.demand.Transport[0]),
-    Buildings: col((r) => r.buildings ?? r.Buildings ?? local.demand.Buildings[0]),
-    Agriculture: col((r) => r.agriculture ?? r["Pumps & Tractors"] ?? local.demand.Agriculture[0]),
-    Cooking: col((r) => r.cooking ?? r.Cooking ?? local.demand.Cooking[0])
+    Industry: col((r) => Number(r.industry ?? r.Industry ?? 0)),
+    Transport: col((r) => Number(r.transport ?? r.Transport ?? 0)),
+    Buildings: col((r) => Number(r.buildings ?? r.Buildings ?? 0)),
+    Agriculture: col((r) => Number(r.agriculture ?? r["Pumps & Tractors"] ?? 0)),
+    Cooking: col((r) => Number(r.cooking ?? r.Cooking ?? 0))
   };
-
-  const demandTotal = rows.map((_, i) =>
+  const demandTotal = YEARS.map((_, i) =>
     demand.Industry[i] + demand.Transport[i] + demand.Buildings[i] + demand.Agriculture[i] + demand.Cooking[i]
   );
 
+  // Supply
   const row2050 = rawRows.find((r) => r.year === 2050) || rawRows[rawRows.length - 1];
-  const hasSupplyBalance = Boolean(row2050?.supplyBalance);
+  const hasSupplyBalance = rows.some((r) => r.supplyBalance != null);
+  const supply = hasSupplyBalance ? {
+    coal: col((r) => Number(r.supplyBalance?.coal ?? 0)),
+    oil: col((r) => Number(r.supplyBalance?.oil ?? 0)),
+    gas: col((r) => Number(r.supplyBalance?.gas ?? 0)),
+    bio: col((r) => Number(r.supplyBalance?.bio ?? 0)),
+    clean: col((r) => Number(r.supplyBalance?.clean ?? 0))
+  } : row2050?.supplyBalance ? {
+    coal: YEARS.map((_, i) => Number(row2050.supplyBalance.coal ?? 0) * ((YEARS[i] - 2021) / 29)),
+    oil: YEARS.map((_, i) => Number(row2050.supplyBalance.oil ?? 0) * ((YEARS[i] - 2021) / 29)),
+    gas: YEARS.map((_, i) => Number(row2050.supplyBalance.gas ?? 0) * ((YEARS[i] - 2021) / 29)),
+    bio: YEARS.map((_, i) => Number(row2050.supplyBalance.bio ?? 0) * ((YEARS[i] - 2021) / 29)),
+    clean: YEARS.map((_, i) => Number(row2050.supplyBalance.clean ?? 0) * ((YEARS[i] - 2021) / 29))
+  } : empty.supply;
 
-  const supply = hasSupplyBalance && rawRows.length === YEARS.length ? {
-    coal: col((r) => r.supplyBalance?.coal ?? 0),
-    oil: col((r) => r.supplyBalance?.oil ?? 0),
-    gas: col((r) => r.supplyBalance?.gas ?? 0),
-    bio: col((r) => r.supplyBalance?.bio ?? 0),
-    clean: col((r) => r.supplyBalance?.clean ?? 0)
-  } : hasSupplyBalance ? {
-    coal: YEARS.map((_, i) => local.supply.coal[0] + (row2050.supplyBalance.coal - local.supply.coal[0]) * ((YEARS[i] - 2021) / 29)),
-    oil: YEARS.map((_, i) => local.supply.oil[0] + (row2050.supplyBalance.oil - local.supply.oil[0]) * ((YEARS[i] - 2021) / 29)),
-    gas: YEARS.map((_, i) => local.supply.gas[0] + (row2050.supplyBalance.gas - local.supply.gas[0]) * ((YEARS[i] - 2021) / 29)),
-    bio: YEARS.map((_, i) => local.supply.bio[0] + (row2050.supplyBalance.bio - local.supply.bio[0]) * ((YEARS[i] - 2021) / 29)),
-    clean: YEARS.map((_, i) => local.supply.clean[0] + (row2050.supplyBalance.clean - local.supply.clean[0]) * ((YEARS[i] - 2021) / 29))
-  } : rows[0]?.supply ? {
-    coal: col((r) => r.supply.Coal || 0),
-    oil: col((r) => r.supply.Oil || 0),
-    gas: col((r) => r.supply.Gas || 0),
-    bio: col((r) => r.supply.Bioenergy || 0),
-    clean: col((r) => r.supply.Clean || 0)
-  } : local.supply;
-
-  const supplyTotal = hasSupplyBalance || rows[0]?.supply
-    ? YEARS.map((_, i) => supply.coal[i] + supply.oil[i] + supply.gas[i] + supply.bio[i] + supply.clean[i])
-    : local.supplyTotal;
-
-  const hasTotalEmissions = Boolean(
-    rows[0]?.totalEmissions != null || rows[0]?.emissionsMtCO2e != null || rows[0]?.emissions != null
+  const supplyTotal = YEARS.map((_, i) =>
+    supply.coal[i] + supply.oil[i] + supply.gas[i] + supply.bio[i] + supply.clean[i]
   );
-  const emissions = hasTotalEmissions && rawRows.length === YEARS.length
-    ? col((r) => r.totalEmissions ?? r.emissionsMtCO2e ?? r.emissions ?? 0)
-    : row2050?.totalEmissions != null
-    ? YEARS.map((_, i) => local.emissions[0] + (row2050.totalEmissions - local.emissions[0]) * ((YEARS[i] - 2021) / 29))
-    : rows[0]?.emissionsMtCO2e != null
-    ? col((r) => r.emissionsMtCO2e)
-    : local.emissions;
 
-  const hasPerCapitaEmissions = Boolean(rows[0]?.perCapitaEmissions != null);
-  const emissionsPerPerson = hasPerCapitaEmissions && rawRows.length === YEARS.length
-    ? col((r) => r.perCapitaEmissions ?? 0)
-    : row2050?.perCapitaEmissions != null
-    ? YEARS.map((_, i) => {
-        const start = local.emissionsPerPerson?.[0] ?? (local.emissions[0] / (BASE.pop[0] || 85));
-        const end = row2050.perCapitaEmissions;
-        return start + (end - start) * ((YEARS[i] - 2021) / 29);
-      })
-    : rows.map((r, i) => (r.perCapitaEmissions != null ? r.perCapitaEmissions : emissions[i] / (BASE.pop[i] || 85)));
-
-  const hasElecDemand = rows[0]?.electricityDemand != null;
-  const electricity = hasElecDemand ? {
-    Industry: col((r) => r.electricityDemand?.industry ?? 0),
-    Residential: col((r) => r.electricityDemand?.residential ?? 0),
-    Commercial: col((r) => r.electricityDemand?.commercial ?? 0),
-    Agriculture: col((r) => r.electricityDemand?.agriculture ?? 0),
-    Others: col((r) => r.electricityDemand?.other ?? r.electricityDemand?.Others ?? 0)
-  } : rows[0]?.electricity ? {
-    Industry: col((r) => r.electricity.Industry || 0),
-    Residential: col((r) => r.electricity.Residential || 0),
-    Commercial: col((r) => r.electricity.Commercial || 0),
-    Agriculture: col((r) => r.electricity.Agriculture || 0),
-    Others: col((r) => (r.electricity.Transport || 0) + (r.electricity.Cooking || 0) + (r.electricity.Telecom || 0))
-  } : {
-    Industry: col((r, i) => (r.industryBreakdown?.bySubsector?.cement || 0) * 0.2 + (r.industryBreakdown?.bySubsector?.aluminium || 0) * 0.8 || local.electricity.Industry[i]),
-    Residential: col((r, i) => r.buildingsBreakdown?.residentialLightingAppliances || local.electricity.Residential[i]),
-    Commercial: col((r, i) => r.buildingsBreakdown?.commercialLightingAppliances || local.electricity.Commercial[i]),
-    Agriculture: col((r, i) => r.agricultureBreakdown?.electricPumps || local.electricity.Agriculture[i]),
-    Others: local.electricity.Others
+  // Clean sources
+  const sb2050 = row2050?.supplyBalance;
+  const hasCleanBreakdown = rows.some((r) => r.supplyBalance && (r.supplyBalance.solar != null || r.supplyBalance.nuclear != null || r.supplyBalance.hydro != null || r.supplyBalance.wind != null));
+  let cleanSources = {
+    Solar: col((r) => Number(r.supplyBalance?.solar ?? r.supplyBalance?.Solar ?? 0)),
+    Nuclear: col((r) => Number(r.supplyBalance?.nuclear ?? r.supplyBalance?.Nuclear ?? 0)),
+    Hydro: col((r) => Number(r.supplyBalance?.hydro ?? r.supplyBalance?.Hydro ?? 0)),
+    Wind: col((r) => Number(r.supplyBalance?.wind ?? r.supplyBalance?.Wind ?? 0))
   };
 
-  const electricityTotal = hasElecDemand
-    ? col((r) => r.electricityDemand?.total ?? (
-        (r.electricityDemand?.industry || 0) +
-        (r.electricityDemand?.residential || 0) +
-        (r.electricityDemand?.commercial || 0) +
-        (r.electricityDemand?.agriculture || 0) +
-        (r.electricityDemand?.other || 0)
-      ))
-    : rows.map((_, i) =>
-        electricity.Industry[i] + electricity.Residential[i] + electricity.Commercial[i] + electricity.Agriculture[i] + electricity.Others[i]
-      );
+  if (!hasCleanBreakdown && sb2050 && (sb2050.solar != null || sb2050.nuclear != null || sb2050.hydro != null || sb2050.wind != null)) {
+    cleanSources = {
+      Solar: YEARS.map((_, i) => Number(sb2050.solar ?? sb2050.Solar ?? 0) * ((YEARS[i] - 2021) / 29)),
+      Nuclear: YEARS.map((_, i) => Number(sb2050.nuclear ?? sb2050.Nuclear ?? 0) * ((YEARS[i] - 2021) / 29)),
+      Hydro: YEARS.map((_, i) => Number(sb2050.hydro ?? sb2050.Hydro ?? 0) * ((YEARS[i] - 2021) / 29)),
+      Wind: YEARS.map((_, i) => Number(sb2050.wind ?? sb2050.Wind ?? 0) * ((YEARS[i] - 2021) / 29))
+    };
+  }
 
-  const sb = row2050?.supplyBalance;
-  const hasCleanBreakdown = Boolean(
-    sb && (sb.solar != null || sb.nuclear != null || sb.wind != null || sb.hydro != null)
+  // Electricity
+  const electricity = {
+    Industry: col((r) => Number(r.electricityDemand?.industry ?? 0)),
+    Residential: col((r) => Number(r.electricityDemand?.residential ?? 0)),
+    Commercial: col((r) => Number(r.electricityDemand?.commercial ?? 0)),
+    Agriculture: col((r) => Number(r.electricityDemand?.agriculture ?? 0)),
+    Others: col((r) => Number(r.electricityDemand?.other ?? r.electricityDemand?.Others ?? 0))
+  };
+  const electricityTotal = col((r, i) =>
+    Number(
+      r.electricityDemand?.total ??
+      (electricity.Industry[i] + electricity.Residential[i] + electricity.Commercial[i] + electricity.Agriculture[i] + electricity.Others[i])
+    )
   );
 
-  const cleanSources = hasCleanBreakdown && rawRows.length === YEARS.length ? {
-    Solar: col((r) => r.supplyBalance?.solar ?? r.supplyBalance?.Solar ?? 0),
-    Nuclear: col((r) => r.supplyBalance?.nuclear ?? r.supplyBalance?.Nuclear ?? 0),
-    Hydro: col((r) => r.supplyBalance?.hydro ?? r.supplyBalance?.Hydro ?? 0),
-    Wind: col((r) => r.supplyBalance?.wind ?? r.supplyBalance?.Wind ?? 0)
-  } : hasCleanBreakdown ? {
-    Solar: YEARS.map((_, i) => {
-      const start = local.cleanSources?.Solar?.[0] ?? BASE.cleanSrc.Solar[0];
-      const end = Number(sb.solar ?? sb.Solar ?? 91);
-      return start + (end - start) * ((YEARS[i] - 2021) / 29);
-    }),
-    Nuclear: YEARS.map((_, i) => {
-      const start = local.cleanSources?.Nuclear?.[0] ?? BASE.cleanSrc.Nuclear[0];
-      const end = Number(sb.nuclear ?? sb.Nuclear ?? 69);
-      return start + (end - start) * ((YEARS[i] - 2021) / 29);
-    }),
-    Hydro: YEARS.map((_, i) => {
-      const start = local.cleanSources?.Hydro?.[0] ?? BASE.cleanSrc.Hydro[0];
-      const end = Number(sb.hydro ?? sb.Hydro ?? 9);
-      return start + (end - start) * ((YEARS[i] - 2021) / 29);
-    }),
-    Wind: YEARS.map((_, i) => {
-      const start = local.cleanSources?.Wind?.[0] ?? BASE.cleanSrc.Wind[0];
-      const end = Number(sb.wind ?? sb.Wind ?? 9);
-      return start + (end - start) * ((YEARS[i] - 2021) / 29);
-    })
-  } : hasSupplyBalance ? {
-    Solar: YEARS.map((_, i) => (local.cleanSources?.Solar?.[i] ?? BASE.cleanSrc.Solar[i]) * (supply.clean[i] / (local.supply.clean[i] || 1))),
-    Nuclear: YEARS.map((_, i) => (local.cleanSources?.Nuclear?.[i] ?? BASE.cleanSrc.Nuclear[i]) * (supply.clean[i] / (local.supply.clean[i] || 1))),
-    Hydro: YEARS.map((_, i) => (local.cleanSources?.Hydro?.[i] ?? BASE.cleanSrc.Hydro[i]) * (supply.clean[i] / (local.supply.clean[i] || 1))),
-    Wind: YEARS.map((_, i) => (local.cleanSources?.Wind?.[i] ?? BASE.cleanSrc.Wind[i]) * (supply.clean[i] / (local.supply.clean[i] || 1)))
-  } : local.cleanSources;
+  // Emissions
+  const emissions = col((r) => Number(r.totalEmissions ?? r.emissionsMtCO2e ?? r.emissions ?? 0));
+  const emissionsPerPerson = col((r) => Number(r.perCapitaEmissions ?? 0));
 
   return {
-    ...local,
     demand,
     demandTotal,
     electricity,
@@ -282,8 +262,13 @@ const applyApi = (local, api) => {
     cleanSources,
     emissions,
     emissionsPerPerson,
-    cleanShare: supply.clean.map((v, i) => (v / (supplyTotal[i] || 1)) * 100),
-    coalShare: supply.coal.map((v, i) => (v / (supplyTotal[i] || 1)) * 100)
+    cleanShare: supply.clean.map((v, i) => (supplyTotal[i] ? (v / supplyTotal[i]) * 100 : 0)),
+    coalShare: supply.coal.map((v, i) => (supplyTotal[i] ? (v / supplyTotal[i]) * 100 : 0)),
+    renewableShare: supply.clean.map((v, i) => (supplyTotal[i] ? (v / supplyTotal[i]) * 100 : 0)),
+    gdp: empty.gdp,
+    intensity: empty.intensity,
+    energyPerPerson: empty.energyPerPerson,
+    capacity: []
   };
 };
 
@@ -332,7 +317,7 @@ const statusStyles = {
 
 const ApiStatus = ({ status, error }) => {
   const style = statusStyles[status];
-  const text = status === "loading" ? "Loading data from API…" : status === "ok" ? "Showing data from API" : `API error: ${error}. Showing local estimate instead.`;
+  const text = status === "loading" ? "Loading data from API…" : status === "ok" ? "Showing data from API" : `API error: ${error}. Showing 0 values.`;
   return (
     <div className="mb-[12px] flex items-center gap-[8px] rounded-[8px] border px-[12px] py-[8px] text-[13px] text-[#0F1B24]" style={{ background: style.bg, borderColor: style.border }} role="status">
       <span className={`h-[8px] w-[8px] shrink-0 rounded-full ${status === "loading" ? "animate-pulse" : ""}`} style={{ background: style.dot }} />
@@ -379,7 +364,7 @@ const HomePage = () => {
       } catch (err) {
         if (err.name === "AbortError" && !timedOut) return; // replaced by a newer request
         const message = timedOut ? `no response after ${TIMEOUT_MS / 1000}s` : err.message;
-        console.error("[API] failed, showing local numbers:", message);
+        console.error("[API] failed, showing 0:", message);
         setApiData(null);
         setApiBau(null);
         setStatus("error");
@@ -395,8 +380,8 @@ const HomePage = () => {
     };
   }, [levels, gdpCase]);
 
-  const result = useMemo(() => applyApi(runModel(levels, gdpCase), apiData), [levels, gdpCase, apiData]);
-  const bau = useMemo(() => applyApi(runModel(BAU_LEVELS, gdpCase), apiBau), [gdpCase, apiBau]);
+  const result = useMemo(() => parseApiResponse(apiData), [apiData]);
+  const bau = useMemo(() => parseApiResponse(apiBau), [apiBau]);
   const scenarioKey = matchScenario(levels);
   const changedCount = allLevers.filter((lever) => levels[lever.id] !== lever.levels.bau).length;
   const handleTabChange = (tab) => {
