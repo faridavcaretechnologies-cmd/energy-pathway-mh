@@ -1,10 +1,10 @@
-import { BoltIcon, MenuIcon, ResetIcon } from "../common/Icons";
+import { BoltIcon, DownloadIcon, MenuIcon, ResetIcon } from "../common/Icons";
 const tabs = [
   { id: "demand", label: "Demand" },
   { id: "supply", label: "Supply" },
   { id: "emissions", label: "Emissions" }
 ];
-const Header = ({ activeTab, onTabChange, onToggleSidebar, onReset, changedCount }) => (
+const Header = ({ activeTab, onTabChange, onToggleSidebar, onReset, changedCount, onDownloadExcel }) => (
   <header className="app_header">
     <button type="button" className="icon_button" onClick={onToggleSidebar} aria-label="Toggle sidebar">
       <MenuIcon />
@@ -12,8 +12,8 @@ const Header = ({ activeTab, onTabChange, onToggleSidebar, onReset, changedCount
     <div className="header_brand">
       <span className="header_logo"><BoltIcon /></span>
       <div className="hidden min-w-0 sm:block">
-        <p className="truncate text-[14px] font-bold leading-[1.2] text-[#222222] lg:text-[16px]">MP Energy Pathways</p>
-        <p className="truncate text-[11px] text-[#6B7681] lg:text-[12px]">State Energy Calculator</p>
+        <p className="truncate text-[14px] font-bold leading-[1.2] text-[#222222] lg:text-[16px]">Maharashtra</p>
+        <p className="truncate text-[11px] font-bold text-[#6B7681] lg:text-[12px]">State Energy Calculator</p>
       </div>
     </div>
     <nav className="header_tabs mx-auto">
@@ -23,7 +23,16 @@ const Header = ({ activeTab, onTabChange, onToggleSidebar, onReset, changedCount
         </button>
       ))}
     </nav>
-    <span className="location_tag hidden xl:flex">Madhya Pradesh</span>
+    <button
+      type="button"
+      className="outline_button hidden items-center gap-[6px] lg:flex"
+      onClick={onDownloadExcel}
+      title="Download Excel spreadsheet of all energy, supply, and emissions data"
+    >
+      <DownloadIcon />
+      Download Excel
+    </button>
+    <span className="location_tag hidden xl:flex">Maharashtra</span>
     <button type="button" className="outline_button hidden items-center gap-[6px] md:flex" onClick={onReset} disabled={!changedCount}>
       <ResetIcon />
       Reset to BAU

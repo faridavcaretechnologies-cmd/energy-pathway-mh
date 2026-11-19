@@ -2,6 +2,14 @@ import { useState } from "react";
 import LeverGroup from "../levers/LeverGroup";
 import { demandGroups, supplyGroups } from "../../data/levers";
 import { SCENARIOS } from "../../data/baseData";
+
+const GDP_SCENARIOS = {
+  1: "Scenario 1: GDP growth 10%",
+  2: "Scenario 2: GDP growth 8%",
+  3: "Scenario 3: GDP growth 6%",
+  4: "Scenario 4: GDP growth 4%"
+};
+
 const Sidebar = ({ isOpen, levels, gdpCase, scenarioKey, changedCount, onLeverChange, onGdpChange, onScenarioChange, onClose }) => {
   const [openGroup, setOpenGroup] = useState(demandGroups[0].group);
   return (
@@ -12,8 +20,8 @@ const Sidebar = ({ isOpen, levels, gdpCase, scenarioKey, changedCount, onLeverCh
           <p className="sidebar_title">GDP</p>
           <div className="sidebar_panel">
             <p className="mb-[8px] text-[11px] font-semibold text-[#5F6F7A]">Growth of economy</p>
-            <div className="segment_group grid-cols-2">
-              {[1, 2].map((level) => (
+            <div className="segment_group grid-cols-4">
+              {[1, 2, 3, 4].map((level) => (
                 <button
                   key={level}
                   type="button"
@@ -24,8 +32,8 @@ const Sidebar = ({ isOpen, levels, gdpCase, scenarioKey, changedCount, onLeverCh
                 </button>
               ))}
             </div>
-            <p className="mt-[8px] text-[12px] text-[#5F6F7A]">
-              {Number(gdpCase) === 1 ? "Level 1: medium growth path" : "Level 2: high growth path"}
+            <p className="mt-[8px] text-[12px] leading-[1.45] text-[#5F6F7A]">
+              {GDP_SCENARIOS[Number(gdpCase)] || `Scenario ${gdpCase}`}
             </p>
           </div>
         </div>
@@ -77,11 +85,11 @@ const Sidebar = ({ isOpen, levels, gdpCase, scenarioKey, changedCount, onLeverCh
               borderRadius: "10px"
             }}
           >
-            5 sectors
+            {demandGroups.length} sectors
           </span>
         </div>
         {demandGroups.map((group) => (
-          <LeverGroup key={group.group} group={group} levels={levels} isOpen={openGroup === group.group} onToggle={() => setOpenGroup(openGroup === group.group ? null : group.group)} onChange={onLeverChange} />
+          <LeverGroup key={group.group} group={group} levels={levels} gdpCase={gdpCase} isOpen={openGroup === group.group} onToggle={() => setOpenGroup(openGroup === group.group ? null : group.group)} onChange={onLeverChange} />
         ))}
 
         <div
@@ -119,11 +127,11 @@ const Sidebar = ({ isOpen, levels, gdpCase, scenarioKey, changedCount, onLeverCh
               borderRadius: "10px"
             }}
           >
-            3 sectors
+            {supplyGroups.length} sectors
           </span>
         </div>
         {supplyGroups.map((group) => (
-          <LeverGroup key={group.group} group={group} levels={levels} isOpen={openGroup === group.group} onToggle={() => setOpenGroup(openGroup === group.group ? null : group.group)} onChange={onLeverChange} />
+          <LeverGroup key={group.group} group={group} levels={levels} gdpCase={gdpCase} isOpen={openGroup === group.group} onToggle={() => setOpenGroup(openGroup === group.group ? null : group.group)} onChange={onLeverChange} />
         ))}
       </aside>
     </>

@@ -7,27 +7,36 @@ import StackedAreaChart from "../common/StackedAreaChart";
 import StackedBarChart from "../common/StackedBarChart";
 import LevelLineChart from "../common/LevelLineChart";
 import StaticLineChart from "../common/StaticLineChart";
+import TotalBarChart from "../common/TotalBarChart";
 // import { axisProps } from "../common/chartTheme";
 // import { BASE, YEARS } from "../../data/baseData";
 import { LEVEL_DATA } from "../../data/levelData";
 // import { supplyViews } from "../../data/sectorViews";
 import { cleanColors, colors, supplyColors } from "../../data/colors";
-import { formatNumber } from "../../utils/format";
+
 const SupplyTab = ({ result, levels }) => {
   const [view] = useState("supply");
   const { supply, supplyTotal, cleanSources } = result;
-  const last = supplyTotal.length - 1;
+  const cleanTotal =
+    supply?.clean && supply.clean.some((v) => Number(v) > 0)
+      ? supply.clean
+      : (cleanSources?.Solar || []).map((_, i) =>
+          Object.values(cleanSources).reduce((sum, s) => sum + (Number(s?.[i]) || 0), 0)
+        );
   const supplySeries = {
     "Renewable & clean energy": supply.clean,
     "Agriculture/waste": supply.bio,
     "Coal": supply.coal,
     "Oil & petroleum products": supply.oil,
-    "Natural gas": supply.gas
+    "Natural gas": supply.gas,
+    ...(supply.electricityImports?.some((v) => Math.abs(Number(v)) > 0.01)
+      ? { "Electricity imports": supply.electricityImports }
+      : {})
   };
   const levelData = view === "supply" ? null : LEVEL_DATA[view];
   const selected = levelData && levelData.lever != null ? levels[levelData.lever] : null;
   let title = "Primary energy supply";
-  let subtitle = "Where the state's energy comes from";
+  let subtitle = "";
   let unit = "TWh / year";
   if (levelData) {
     title = levelData.title;
@@ -52,48 +61,19 @@ const SupplyTab = ({ result, levels }) => {
   return (
     <>
       <div className="stat_grid">
-        <StatCard label="Primary supply in 2050" value={formatNumber(supplyTotal[last])} unit="TWh" color={colors.green} />
-        {/* <StatCard label="Coal share of supply" value={formatNumber(result.coalShare[last])} unit="%" note={`Was ${formatNumber((BASE.supply.coal[0] / supplyTotal[0]) * 100)}% in 2021`} color={colors.red} />
-        <StatCard label="Clean share of supply" value={formatNumber(result.cleanShare[last])} unit="%" note={`Was ${formatNumber((BASE.supply.clean[0] / supplyTotal[0]) * 100)}% in 2021`} color={colors.blue} />
-        <StatCard label="Renewables in electricity" value={formatNumber(renewableShare[last], 1)} unit="%" note={`Was ${formatNumber(renewableShare[0], 1)}% in 2021`} color={colors.orange} /> */}
+        <StatCard label="Primary supply" series={supplyTotal} unit="TWh" color={colors.green} />
+        <StatCard label="Renewable & clean energy" series={cleanTotal} unit="TWh" color={colors.blue} />
       </div>
       <div className="content_grid">
+        <ChartCard title="Total primary energy supply" unit="TWh / year" wide>
+          <TotalBarChart totalSeries={supplyTotal} name="Total primary energy supply" color={colors.green} unit="TWh" />
+        </ChartCard>
         <ChartCard title={title} subtitle={subtitle} unit={unit} source={levelData ? levelData.src : null}>
           {!levelData && <StackedAreaChart series={supplySeries} colorMap={supplyColors} unit="TWh" />}
           {levelData && levelData.static && <StaticLineChart data={levelData} />}
           {levelData && !levelData.static && <LevelLineChart data={levelData} selected={selected} />}
         </ChartCard>
-        {/* Power capacity in 2050 */}
-        {/* <ChartCard title="Power capacity in 2050" subtitle={`Installed capacity, ${formatNumber(totalCapacity)} GW in total`} unit="GW">
-          <div className="chart_box lg:h-[356px]">
-            <ResponsiveContainer>
-              <BarChart data={capacity} layout="vertical" margin={{ top: 4, right: 16, left: 20, bottom: 0 }}>
-                <CartesianGrid stroke="#EEF2F4" horizontal={false} />
-                <XAxis type="number" {...axisProps} />
-                <YAxis type="category" dataKey="name" width={96} {...axisProps} axisLine={false} interval={0} />
-                <Tooltip content={<ChartTooltip unit="GW" />} cursor={{ fill: "#F4F6F8" }} />
-                <Bar dataKey="value" name="Capacity" radius={[0, 4, 4, 0]} maxBarSize={20}>
-                  {capacity.map((item) => <Cell key={item.name} fill={item.color} />)}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </ChartCard> */}
-        {/* Renewable share of electricity */}
-        {/* <ChartCard title="Renewable share of electricity" subtitle="As reported by the model" unit="%">
-          <div className="chart_box">
-            <ResponsiveContainer>
-              <LineChart data={YEARS.map((year, i) => ({ year, share: renewableShare[i] }))} margin={chartMargin}>
-                <CartesianGrid {...gridProps} />
-                <XAxis dataKey="year" {...axisProps} />
-                <YAxis {...axisProps} />
-                <Tooltip content={<ChartTooltip unit="%" />} />
-                <Line type="monotone" dataKey="share" name="Renewable share" stroke={colors.green} strokeWidth={2.5} dot={{ r: 3 }} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </ChartCard> */}
-        <ChartCard title="Clean sources in primary supply" subtitle="Solar, wind, hydro and nuclear" unit="TWh / year">
+        <ChartCard title="Renewable & clean energy supply" unit="TWh / year">
           <StackedBarChart series={cleanSources} colorMap={cleanColors} unit="TWh" />
         </ChartCard>
       </div>

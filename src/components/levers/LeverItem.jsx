@@ -1,8 +1,9 @@
 import { ChevronIcon } from "../common/Icons";
-const LeverItem = ({ lever, level, color, isOpen, onToggle, onChange }) => {
+const LeverItem = ({ lever, level, gdpCase, color, isOpen, onToggle, onChange }) => {
   const isDisabled = lever.disabled || lever.id === 44 || lever.id === 45;
   const currentLevel = Number(level ?? lever.levels?.bau ?? 1);
   const changed = !isDisabled && currentLevel !== lever.levels.bau;
+  const descriptions = (lever.scenarioDesc && lever.scenarioDesc[Number(gdpCase)]) || lever.desc || [];
   return (
     <div className={`lever_item ${changed ? "lever_item_changed" : ""}`} style={{ borderLeftColor: color }}>
       <button type="button" className="lever_item_header" onClick={onToggle} aria-expanded={isOpen}>
@@ -16,7 +17,7 @@ const LeverItem = ({ lever, level, color, isOpen, onToggle, onChange }) => {
       {isOpen && (
         <div className="px-[10px] pb-[10px]">
           <div className="flex gap-[4px]">
-            {lever.desc.map((_, index) => (
+            {descriptions.map((_, index) => (
               <button
                 key={index}
                 type="button"
@@ -31,7 +32,7 @@ const LeverItem = ({ lever, level, color, isOpen, onToggle, onChange }) => {
             ))}
           </div>
           <ul className="mt-[8px] space-y-[6px]">
-            {lever.desc.map((text, index) => (
+            {descriptions.map((text, index) => (
               <li key={index} className={`level_description ${!isDisabled && currentLevel === index + 1 ? "level_description_active" : ""}`}>
                 <span className="level_number">{index + 1}</span>
                 <span className={text ? "" : "italic text-[#8C99A3]"}>{text || "No description in the model"}</span>

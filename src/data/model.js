@@ -102,7 +102,7 @@ export const integrate = (series) => {
 };
 export const matchScenario = (levels) => ["s1", "bau", "s3", "s4"].find((key) => {
   const preset = levelsFor(key);
-  return allLevers.every((lever) => levels[lever.id] === preset[lever.id]);
+  return allLevers.filter((lever) => !lever.hidden).every((lever) => levels[lever.id] === preset[lever.id]);
 }) || null;
 export const cookingFor = (levels) => {
   const scenario = SCENARIOS[matchScenario(levels) || "bau"];

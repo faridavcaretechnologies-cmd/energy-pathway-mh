@@ -7,6 +7,7 @@ export const demandGroups = [
       {
         "id": 34,
         "name": "Passenger travel demand",
+        "hidden": true,
         "levels": {
           "s1": 1,
           "bau": 2,
@@ -75,6 +76,7 @@ export const demandGroups = [
       {
         "id": 39,
         "name": "Freight demand",
+        "hidden": true,
         "levels": {
           "s1": 1,
           "bau": 2,
@@ -115,22 +117,25 @@ export const demandGroups = [
       {
         "id": 41,
         "name": "Residential urban planning",
+        "hidden": true,
         "levels": {
           "s1": 1,
           "bau": 2,
           "s3": 3,
-          "s4": 3,
-          "saved": 3
+          "s4": 4,
+          "saved": 4
         },
         "desc": [
           "Assumes structure of cities (Residential Floor Space): (High Rise, Horizontal, Affordable Housing) = (19%,67%,14%) in 2050.",
           "Assumes structure of cities (Residential Floor Space): (High Rise, Horizontal, Affordable Housing) = (45%, 41%,14%) in 2050.",
-          "Assumes structure of cities (Residential Floor Space): (High Rise, Horizontal, Affordable Housing) = (60%, 26%,14%) in 2050."
+          "Assumes structure of cities (Residential Floor Space): (High Rise, Horizontal, Affordable Housing) = (60%, 26%,14%) in 2050.",
+          "Assumes structure of cities (Residential Floor Space): (High Rise, Horizontal, Affordable Housing) = (75%, 11%,14%) in 2050."
         ]
       },
       {
         "id": 42,
         "name": "Efficient Residential home envelopes",
+        "hidden": true,
         "levels": {
           "s1": 1,
           "bau": 2,
@@ -147,7 +152,7 @@ export const demandGroups = [
       },
       {
         "id": 43,
-        "name": "Efficient Residential home lighting and appliances",
+        "name": "Residential efficiency",
         "levels": {
           "s1": 1,
           "bau": 2,
@@ -166,6 +171,7 @@ export const demandGroups = [
         "id": 44,
         "name": "Efficient commercial envelopes",
         "disabled": true,
+        "hidden": true,
         "levels": {
           "s1": 1,
           "bau": 2,
@@ -184,6 +190,7 @@ export const demandGroups = [
         "id": 45,
         "name": "Efficient commercial lighting and appliances",
         "disabled": true,
+        "hidden": true,
         "levels": {
           "s1": 1,
           "bau": 2,
@@ -252,8 +259,7 @@ export const demandGroups = [
           "Default- maximum use of solid fuel.",
           "Switch to Electric Furnace",
           "Switch to more Gas based Direct Reduced Iron",
-          "Increased use of Grid electricity.",
-          "Increased use of Scrap"
+          "Increased use of Grid electricity and scrap"
         ]
       }
     ]
@@ -305,17 +311,19 @@ export const demandGroups = [
       {
         "id": 50,
         "name": "Temperature Rise",
+        "hidden": true,
         "levels": {
           "s1": 1,
           "bau": 2,
           "s3": 3,
-          "s4": 3,
+          "s4": 4,
           "saved": 1
         },
         "desc": [
           "Assumes no external temperature rise till 2050. (Lowest possible of the range)",
           "Assumes a 2 degree Celsius temperature rise till 2050.",
-          "An aggressive scenario assuming a 4 degree Celsius temperature rise till 2050."
+          "An aggressive scenario assuming a 4 degree Celsius temperature rise till 2050.",
+          "An extreme scenario assuming a 6 degree Celsius temperature rise till 2050."
         ]
       },
       {
@@ -347,6 +355,7 @@ export const supplyGroups = [
       {
         "id": 6,
         "name": "Coal power stations",
+        "hidden": true,
         "note": "Higher level adds more coal",
         "levels": {
           "s1": 1,
@@ -535,6 +544,7 @@ export const supplyGroups = [
       {
         "id": 19,
         "name": "Solar water heaters",
+        "hidden": true,
         "levels": {
           "s1": 1,
           "bau": 2,
@@ -575,7 +585,7 @@ export const supplyGroups = [
     "levers": [
       {
         "id": 22,
-        "name": "Biomass residue production",
+        "name": "Biomass electricity",
         "levels": {
           "s1": 1,
           "bau": 2,
@@ -593,6 +603,7 @@ export const supplyGroups = [
       {
         "id": 23,
         "name": "Biomass residue use",
+        "hidden": true,
         "levels": {
           "s1": 1,
           "bau": 2,
@@ -661,6 +672,7 @@ export const supplyGroups = [
       {
         "id": 27,
         "name": "Hydrogen for transport",
+        "hidden": true,
         "levels": {
           "s1": 1,
           "bau": 2,
@@ -701,6 +713,7 @@ export const supplyGroups = [
       {
         "id": 56,
         "name": "Energy storage",
+        "hidden": true,
         "levels": {
           "s1": 1,
           "bau": 2,
@@ -718,6 +731,7 @@ export const supplyGroups = [
       {
         "id": 57,
         "name": "Grid reliability",
+        "hidden": true,
         "note": "Not supported by the calculation API yet",
         "levels": {
           "s1": 1,

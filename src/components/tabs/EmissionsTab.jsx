@@ -1,34 +1,67 @@
-// import { useMemo } from "react";
-import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useState } from "react";
+import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import StatCard from "../common/StatCard";
 import ChartCard from "../common/ChartCard";
-import ChartTooltip from "../common/ChartTooltip";
-// import ChangeText from "../common/ChangeText";
-// import DataTable from "../common/DataTable";
-// import LeverEffects from "../sections/LeverEffects";
-import { axisProps, chartMargin, gridProps, legendProps } from "../common/chartTheme";
+import ChartTooltip from "./../common/ChartTooltip";
+import { InteractiveLegend } from "../common/ChartLegend";
+import { axisProps, chartMargin, gridProps } from "../common/chartTheme";
 import { YEARS } from "../../data/baseData";
-// import { allLevers, levelsFor } from "../../data/levers";
 import { colors } from "../../data/colors";
-// import { integrate } from "../../data/model";
-import { formatNumber } from "../../utils/format";
-// const LAST = YEARS.length - 1;
-const SimpleLines = ({ rows, lines, unit, digits = 1, dual }) => (
-  <div className="chart_box">
-    <ResponsiveContainer>
-      <LineChart data={rows} margin={dual ? { ...chartMargin, right: 0 } : chartMargin}>
-        <CartesianGrid {...gridProps} />
-        <XAxis dataKey="year" {...axisProps} />
-        <YAxis yAxisId="left" {...axisProps} domain={["auto", "auto"]} />
-        {dual && <YAxis yAxisId="right" orientation="right" {...axisProps} domain={["auto", "auto"]} />}
-        <Tooltip content={<ChartTooltip unit={unit} digits={digits} />} />
-        <Legend {...legendProps} />
-        {lines.map((line) => <Line key={line.key} yAxisId={line.axis || "left"} type="monotone" dataKey={line.key} name={line.name} stroke={line.color} strokeWidth={line.width || 2} strokeDasharray={line.dashed ? "5 4" : ""} dot={line.dashed || line.noDot ? false : { r: 3 }} />)}
-      </LineChart>
-    </ResponsiveContainer>
-  </div>
-);
+
+const SimpleLines = ({ rows, lines, unit, digits = 1, dual }) => {
+  const [hiddenKeys, setHiddenKeys] = useState([]);
+
+  const toggleKey = (key, name) => {
+    setHiddenKeys((prev) => {
+      const match = prev.includes(key) ? key : (name && prev.includes(name) ? name : null);
+      if (match) {
+        return prev.filter((k) => k !== key && k !== name);
+      }
+      return [...prev, key];
+    });
+  };
+
+  return (
+    <div className="chart_box">
+      <ResponsiveContainer>
+        <LineChart data={rows} margin={dual ? { ...chartMargin, right: 0 } : chartMargin}>
+          <CartesianGrid {...gridProps} />
+          <XAxis dataKey="year" {...axisProps} />
+          <YAxis yAxisId="left" {...axisProps} domain={["auto", "auto"]} />
+          {dual && <YAxis yAxisId="right" orientation="right" {...axisProps} domain={["auto", "auto"]} />}
+          <Tooltip content={<ChartTooltip unit={unit} digits={digits} />} />
+          <Legend content={<InteractiveLegend hiddenKeys={hiddenKeys} onToggle={toggleKey} />} />
+          {lines.map((line) => (
+            <Line
+              key={line.key}
+              yAxisId={line.axis || "left"}
+              type="monotone"
+              dataKey={line.key}
+              name={line.name}
+              stroke={line.color}
+              strokeWidth={line.width || 2}
+              strokeDasharray={line.dashed ? "5 4" : ""}
+              dot={line.dashed || line.noDot ? false : { r: 3 }}
+              hide={hiddenKeys.includes(line.key) || (line.name && hiddenKeys.includes(line.name))}
+            />
+          ))}
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+};
 const EmissionsTab = ({ result, bau, levels, gdpCase, scenarioKey }) => {
+  const [hiddenEmissions, setHiddenEmissions] = useState([]);
+
+  const toggleEmissions = (key, name) => {
+    setHiddenEmissions((prev) => {
+      const match = prev.includes(key) ? key : (name && prev.includes(name) ? name : null);
+      if (match) {
+        return prev.filter((k) => k !== key && k !== name);
+      }
+      return [...prev, key];
+    });
+  };
 // const isBau = scenarioKey === "bau";
   // const label = scenarioKey ? SCENARIOS[scenarioKey].name : "Your pathway";
   // const lineColor = scenarioKey ? SCENARIOS[scenarioKey].color : colors.blue;
@@ -37,9 +70,7 @@ const EmissionsTab = ({ result, bau, levels, gdpCase, scenarioKey }) => {
   // const avoided = integrate(bau.emissions) - integrate(result.emissions);
   // const totalCumulative = integrate(result.emissions);
   // const totalBau = integrate(bau.emissions);
-  const sum = (arr) => (arr || []).reduce((acc, val) => acc + (Number(val) || 0), 0);
-  const totalEmissions = sum(result.emissions);
-  const totalPerCapita = sum(result.emissionsPerPerson);
+
 
   /*
   const effects = useMemo(() => {
@@ -76,24 +107,24 @@ const EmissionsTab = ({ result, bau, levels, gdpCase, scenarioKey }) => {
     <>
       <div className="stat_grid">
         <StatCard
-          label="Total Emissions 2021–2050"
-          value={formatNumber(totalEmissions, 2)}
+          label="Total Emissions"
+          series={result.emissions}
           unit="MtCO₂e"
+          digits={2}
           color={colors.red}
         />
         <StatCard
-          label="Per Capita Emissions 2021–2050"
-          value={formatNumber(totalPerCapita, 2)}
+          label="Per Capita Emissions"
+          series={result.emissionsPerPerson}
           unit="tCO₂e / person"
+          digits={2}
           color={colors.blue}
         />
-        {/* <StatCard label="Cooking energy in 2050" value={formatNumber(cooking.energy[LAST], 1)} unit="TWh" note={<ChangeText value={cooking.energy[LAST]} base={cookingBau.energy[LAST]} isSame={isBau} />} color={colors.orange} /> */}
-        {/* <StatCard label="Clean share of supply, 2050" value={formatNumber(result.cleanShare[LAST], 1)} unit="%" note={<ChangeText value={result.cleanShare[LAST]} base={bau.cleanShare[LAST]} lowerIsBetter={false} isSame={isBau} />} color={colors.blue} /> */}
       </div>
 
       <div className="content_grid">
         {/* Total Emissions 2021–2050 (bar chart) */}
-        <ChartCard title="Total Emissions 2021–2050" subtitle="Greenhouse gas emissions trajectory" unit="MtCO₂e">
+        <ChartCard title="Total Emissions" unit="MtCO₂e">
           <div className="chart_box">
             <ResponsiveContainer>
               <BarChart data={rows} margin={chartMargin}>
@@ -101,14 +132,39 @@ const EmissionsTab = ({ result, bau, levels, gdpCase, scenarioKey }) => {
                 <XAxis dataKey="year" {...axisProps} />
                 <YAxis {...axisProps} />
                 <Tooltip content={<ChartTooltip unit="MtCO₂e" digits={1} />} cursor={{ fill: "#F4F6F8" }} />
-                <Bar dataKey="current" name="Total Emissions" fill={colors.red} radius={[5, 5, 0, 0]} maxBarSize={34} />
+                <Legend content={<InteractiveLegend hiddenKeys={hiddenEmissions} onToggle={toggleEmissions} />} />
+                <Bar
+                  dataKey="current"
+                  name="Total Emissions"
+                  fill={colors.red}
+                  stroke="#B91C1C"
+                  strokeWidth={1.8}
+                  radius={[5, 5, 0, 0]}
+                  maxBarSize={34}
+                  hide={hiddenEmissions.includes("current") || hiddenEmissions.includes("Total Emissions")}
+                >
+                  {rows.map((entry, index) => {
+                    const minOpacity = 0.20;
+                    const maxOpacity = 1.00;
+                    const opacity = minOpacity + (index / Math.max(1, rows.length - 1)) * (maxOpacity - minOpacity);
+                    return (
+                      <Cell
+                        key={`cell-emissions-${index}`}
+                        fill={colors.red}
+                        fillOpacity={opacity}
+                        stroke="#B91C1C"
+                        strokeWidth={1.8}
+                      />
+                    );
+                  })}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
         </ChartCard>
 
         {/* Per Capita Emissions 2021–2050 (line chart) */}
-        <ChartCard title="Per Capita Emissions 2021–2050" subtitle="Emissions per person from 2021 to 2050" unit="tCO₂e / person">
+        <ChartCard title="Per Capita Emissions" unit="tCO₂e / person">
           <SimpleLines rows={rows} unit="tCO₂e" digits={2} lines={[{ key: "emissionsPerPerson", name: "Per Capita Emissions", color: colors.blue, width: 2.5 }]} />
         </ChartCard>
 

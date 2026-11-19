@@ -11,6 +11,9 @@ export const ChevronIcon = ({ open }) => (
 export const ResetIcon = () => (
   <svg {...base} width={16} height={16}><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
 );
+export const DownloadIcon = () => (
+  <svg {...base} width={16} height={16}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+);
 const small = { ...base, width: 16, height: 16 };
 export const SectorIcon = ({ name }) => {
   if (name === "bus") return <svg {...small}><rect x="4" y="3" width="16" height="15" rx="2" /><path d="M4 11h16M8 21v-3M16 21v-3" /></svg>;

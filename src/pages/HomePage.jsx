@@ -6,12 +6,11 @@ import SupplyTab from "../components/tabs/SupplyTab";
 import EmissionsTab from "../components/tabs/EmissionsTab";
 import { allLevers, levelsFor } from "../data/levers";
 import { matchScenario } from "../data/model";
+import { exportToExcel } from "../utils/exportExcel";
 import { YEARS } from "../data/baseData";
 
-// In dev, src/setupProxy.js forwards this to http://82.112.234.108:3005
+// In dev, src/setupProxy.js forwards this to http://82.112.234.108:3006
 const API_URL = "/api/energy-demand";
-// GDP scenarios: 1 = scenario 1, 2 = scenario 2
-const GDP_SCENARIO_ID = { 1: 1, 2: 2, medium: 1, high: 2 };
 const SCENARIO_LEVEL_NUM = { s1: 1, bau: 2, s3: 3, s4: 4 };
 const DEBOUNCE_MS = 300;
 const TIMEOUT_MS = 20000;
@@ -19,61 +18,49 @@ const BAU_LEVELS = levelsFor("bau");
 
 const isDesktop = () => typeof window !== "undefined" && window.innerWidth >= 1024;
 
-// Request body matching http://82.112.234.108:3005/api/energy-demand
+// Request body matching http://82.112.234.108:3006/api/energy-demand for Maharashtra
 const buildBody = (levels, gdpCase) => {
   const scenarioKey = matchScenario(levels);
   const scenarioLevel = SCENARIO_LEVEL_NUM[scenarioKey] || 4;
   return {
-    scenario: GDP_SCENARIO_ID[gdpCase] || (Number(gdpCase) === 2 ? 2 : 1),
+    scenario: Number(gdpCase) || 1,
     level: scenarioLevel,
     levels: {
-      gridReliability: 2,
-      passengerDemand: levels[34] ?? 1,
-      passengerMode: levels[35] ?? 1,
-      publicPrivate: levels[36] ?? 1,
-      fuelShare: levels[37] ?? 1,
-      freightDemand: levels[39] ?? 1,
-      freightMode: levels[40] ?? 1,
-      residentialUrbanPlanning: levels[41] ?? 1,
-      residentialSmartShare: levels[42] ?? 1,
-      residentialEfficiency: levels[43] ?? 1,
-      commercialSmartShare: 0,
-      commercialEfficiency: 0,
-      solarWaterHeater: levels[19] ?? 1,
-      temperatureRise: levels[50] ?? 1,
-      industryEfficiency: levels[46] ?? 1,
-      industryCementFuel: levels[47] ?? 1,
-      industrySteelFuel: levels[48] ?? 1,
-      agricultureDemand: levels[51] ?? 1,
-      agricultureFuelMix: levels[52] ?? 1,
-      cookingFuelMix: levels[49] ?? 1,
       gasPowerStations: levels[5] ?? 1,
-      coalPowerStations: levels[6] ?? 1,
       coalEfficiency: levels[7] ?? 1,
-      ccsTechnology: levels[9] ?? 1,
       ccsPowerStations: levels[9] ?? 1,
       ccsFuelMix: levels[10] ?? 1,
       nuclear: levels[11] ?? 1,
       largeHydro: levels[12] ?? 1,
       solarPV: levels[13] ?? 1,
-      concentratedSolar: 1,
+      concentratedSolar: levels[14] ?? 1,
       onshoreWind: levels[15] ?? 1,
       offshoreWind: levels[16] ?? 1,
       smallHydro: levels[17] ?? 1,
       rooftopSolar: levels[18] ?? 1,
       electricityTrade: 1,
-      landUse: 1,
-      biomassResidueProduction: levels[22] ?? 1,
-      biomassResidueUse: levels[23] ?? 1,
+      biomassElectricity: levels[22] ?? 1,
       biofuelProduction: levels[24] ?? 1,
       algaeBiofuel: levels[25] ?? 1,
       wasteToEnergy: levels[26] ?? 1,
-      hydrogenProduction: levels[27] ?? 1,
-      domesticGasProduction: 1,
-      domesticCoalProduction: 1,
-      domesticOilProduction: 1,
-      transmissionDistributionLosses: levels[55] ?? 1,
-      energyStorage: levels[56] ?? 1
+      passengerMode: levels[35] ?? 1,
+      publicPrivate: levels[36] ?? 1,
+      fuelShare: levels[37] ?? 1,
+      freightMode: levels[40] ?? 1,
+      residentialEfficiency: levels[43] ?? 1,
+      commercialFloorSpace: 0,
+      commercialEfficiency: 0,
+      commercialSmartShare: 0,
+      industryFuelMix: levels[47] ?? 1,
+      industryTechnologyMix: levels[48] ?? 1,
+      industrySpecificEnergyConsumption: levels[46] ?? 1,
+      cookingFuelMix: levels[49] ?? 1,
+      agricultureWaterProductivity: 1,
+      agriculturePumpTechnology: levels[52] ?? 1,
+      agriculturePumpEfficiency: levels[51] ?? 1,
+      agricultureFuelMix: levels[52] ?? 1,
+      agricultureTractorEfficiency: levels[51] ?? 1,
+      transmissionDistributionLosses: levels[55] ?? 1
     }
   };
 };
@@ -87,7 +74,8 @@ const makeEmptyResult = () => {
       Transport: [...zeros],
       Buildings: [...zeros],
       Agriculture: [...zeros],
-      Cooking: [...zeros]
+      Cooking: [...zeros],
+      "Miscellaneous Electricity": [...zeros]
     },
     demandTotal: [...zeros],
     electricity: {
@@ -103,7 +91,8 @@ const makeEmptyResult = () => {
       oil: [...zeros],
       gas: [...zeros],
       bio: [...zeros],
-      clean: [...zeros]
+      clean: [...zeros],
+      electricityImports: [...zeros]
     },
     supplyTotal: [...zeros],
     cleanSources: {
@@ -150,6 +139,8 @@ const parseApiResponse = (api) => {
           Buildings: interp(prev.Buildings ?? prev.buildings, next.Buildings ?? next.buildings),
           Agriculture: interp(prev.Agriculture ?? prev.agriculture ?? prev["Pumps & Tractors"], next.Agriculture ?? next.agriculture ?? next["Pumps & Tractors"]),
           Cooking: interp(prev.Cooking ?? prev.cooking, next.Cooking ?? next.cooking),
+          miscellaneousElectricity: interp(prev.miscellaneousElectricity ?? prev["Miscellaneous Electricity"], next.miscellaneousElectricity ?? next["Miscellaneous Electricity"]),
+          "Miscellaneous Electricity": interp(prev["Miscellaneous Electricity"] ?? prev.miscellaneousElectricity, next["Miscellaneous Electricity"] ?? next.miscellaneousElectricity),
           industry: interp(prev.industry ?? prev.Industry, next.industry ?? next.Industry),
           transport: interp(prev.transport ?? prev.Transport, next.transport ?? next.Transport),
           buildings: interp(prev.buildings ?? prev.Buildings, next.buildings ?? next.Buildings),
@@ -163,6 +154,8 @@ const parseApiResponse = (api) => {
             gas: interp(prev.supplyBalance.gas, next.supplyBalance.gas),
             bio: interp(prev.supplyBalance.bio, next.supplyBalance.bio),
             clean: interp(prev.supplyBalance.clean, next.supplyBalance.clean),
+            electricityImports: interp(prev.supplyBalance.electricityImports, next.supplyBalance.electricityImports),
+            total: interp(prev.supplyBalance.total, next.supplyBalance.total),
             solar: interp(prev.supplyBalance.solar ?? prev.supplyBalance.Solar, next.supplyBalance.solar ?? next.supplyBalance.Solar),
             nuclear: interp(prev.supplyBalance.nuclear ?? prev.supplyBalance.Nuclear, next.supplyBalance.nuclear ?? next.supplyBalance.Nuclear),
             hydro: interp(prev.supplyBalance.hydro ?? prev.supplyBalance.Hydro, next.supplyBalance.hydro ?? next.supplyBalance.Hydro),
@@ -187,10 +180,16 @@ const parseApiResponse = (api) => {
     Transport: col((r) => Number(r.transport ?? r.Transport ?? 0)),
     Buildings: col((r) => Number(r.buildings ?? r.Buildings ?? 0)),
     Agriculture: col((r) => Number(r.agriculture ?? r["Pumps & Tractors"] ?? 0)),
-    Cooking: col((r) => Number(r.cooking ?? r.Cooking ?? 0))
+    Cooking: col((r) => Number(r.cooking ?? r.Cooking ?? 0)),
+    "Miscellaneous Electricity": col((r) => Number(r.miscellaneousElectricity ?? r["Miscellaneous Electricity"] ?? 0))
   };
   const demandTotal = YEARS.map((_, i) =>
-    demand.Industry[i] + demand.Transport[i] + demand.Buildings[i] + demand.Agriculture[i] + demand.Cooking[i]
+    demand.Industry[i] +
+    demand.Transport[i] +
+    demand.Buildings[i] +
+    demand.Agriculture[i] +
+    demand.Cooking[i] +
+    (demand["Miscellaneous Electricity"]?.[i] || 0)
   );
 
   // Supply
@@ -201,17 +200,22 @@ const parseApiResponse = (api) => {
     oil: col((r) => Number(r.supplyBalance?.oil ?? 0)),
     gas: col((r) => Number(r.supplyBalance?.gas ?? 0)),
     bio: col((r) => Number(r.supplyBalance?.bio ?? 0)),
-    clean: col((r) => Number(r.supplyBalance?.clean ?? 0))
+    clean: col((r) => Number(r.supplyBalance?.clean ?? 0)),
+    electricityImports: col((r) => Number(r.supplyBalance?.electricityImports ?? 0))
   } : row2050?.supplyBalance ? {
     coal: YEARS.map((_, i) => Number(row2050.supplyBalance.coal ?? 0) * ((YEARS[i] - 2021) / 29)),
     oil: YEARS.map((_, i) => Number(row2050.supplyBalance.oil ?? 0) * ((YEARS[i] - 2021) / 29)),
     gas: YEARS.map((_, i) => Number(row2050.supplyBalance.gas ?? 0) * ((YEARS[i] - 2021) / 29)),
     bio: YEARS.map((_, i) => Number(row2050.supplyBalance.bio ?? 0) * ((YEARS[i] - 2021) / 29)),
-    clean: YEARS.map((_, i) => Number(row2050.supplyBalance.clean ?? 0) * ((YEARS[i] - 2021) / 29))
+    clean: YEARS.map((_, i) => Number(row2050.supplyBalance.clean ?? 0) * ((YEARS[i] - 2021) / 29)),
+    electricityImports: YEARS.map((_, i) => Number(row2050.supplyBalance.electricityImports ?? 0) * ((YEARS[i] - 2021) / 29))
   } : empty.supply;
 
-  const supplyTotal = YEARS.map((_, i) =>
-    supply.coal[i] + supply.oil[i] + supply.gas[i] + supply.bio[i] + supply.clean[i]
+  const supplyTotal = col((r, i) =>
+    Number(
+      r.supplyBalance?.total ??
+      (supply.coal[i] + supply.oil[i] + supply.gas[i] + supply.bio[i] + supply.clean[i] + (supply.electricityImports?.[i] || 0))
+    )
   );
 
   // Clean sources
@@ -383,14 +387,21 @@ const HomePage = () => {
   const result = useMemo(() => parseApiResponse(apiData), [apiData]);
   const bau = useMemo(() => parseApiResponse(apiBau), [apiBau]);
   const scenarioKey = matchScenario(levels);
-  const changedCount = allLevers.filter((lever) => levels[lever.id] !== lever.levels.bau).length;
+  const changedCount = allLevers.filter((lever) => !lever.hidden && levels[lever.id] !== lever.levels.bau).length;
   const handleTabChange = (tab) => {
     setActiveTab(tab);
     window.scrollTo({ top: 0 });
   };
   return (
     <div className="min-h-screen">
-      <Header activeTab={activeTab} onTabChange={handleTabChange} onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} onReset={() => setLevels(levelsFor("bau"))} changedCount={changedCount} />
+      <Header
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+        onReset={() => setLevels(levelsFor("bau"))}
+        changedCount={changedCount}
+        onDownloadExcel={() => exportToExcel(result)}
+      />
       <Sidebar isOpen={sidebarOpen} levels={levels} gdpCase={gdpCase} scenarioKey={scenarioKey} changedCount={changedCount} onLeverChange={(id, level) => setLevels((current) => ({ ...current, [id]: level }))} onGdpChange={setGdpCase} onScenarioChange={(key) => setLevels(levelsFor(key))} onClose={() => setSidebarOpen(false)} />
       <main className={`main_content ${sidebarOpen ? "lg:pl-[360px]" : ""}`}>
         <ApiStatus status={status} error={error} />
