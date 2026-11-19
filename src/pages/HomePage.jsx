@@ -38,7 +38,7 @@ const buildBody = (levels, gdpCase) => {
       offshoreWind: levels[16] ?? 1,
       smallHydro: levels[17] ?? 1,
       rooftopSolar: levels[18] ?? 1,
-      electricityTrade: 1,
+      electricityTrade: levels[20] ?? 1,
       biomassElectricity: levels[22] ?? 1,
       biofuelProduction: levels[24] ?? 1,
       algaeBiofuel: levels[25] ?? 1,
@@ -55,11 +55,11 @@ const buildBody = (levels, gdpCase) => {
       industryTechnologyMix: levels[48] ?? 1,
       industrySpecificEnergyConsumption: levels[46] ?? 1,
       cookingFuelMix: levels[49] ?? 1,
-      agricultureWaterProductivity: 1,
-      agriculturePumpTechnology: levels[52] ?? 1,
-      agriculturePumpEfficiency: levels[51] ?? 1,
-      agricultureFuelMix: levels[52] ?? 1,
-      agricultureTractorEfficiency: levels[51] ?? 1,
+      agricultureWaterProductivity: levels[60] ?? 1,
+      agriculturePumpTechnology: levels[61] ?? 1,
+      agriculturePumpEfficiency: levels[62] ?? 1,
+      agricultureFuelMix: levels[63] ?? 1,
+      agricultureTractorEfficiency: levels[64] ?? 1,
       transmissionDistributionLosses: levels[55] ?? 1
     }
   };

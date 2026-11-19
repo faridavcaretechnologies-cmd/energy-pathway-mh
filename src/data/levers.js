@@ -269,8 +269,8 @@ export const demandGroups = [
     "color": "#CA8A04",
     "levers": [
       {
-        "id": 51,
-        "name": "Pump and tractor energy demand",
+        "id": 60,
+        "name": "Water productivity",
         "levels": {
           "s1": 1,
           "bau": 2,
@@ -279,15 +279,15 @@ export const demandGroups = [
           "saved": 2
         },
         "desc": [
-          "No improvement in fuel efficiency of tractors. The demand for diesel rises to 23.5 TWh in 2030 and remains constant thereafter.",
-          "Fuel efficiency improves in this scenario resulting in diesel demand of 21.4 TWh in 2040.",
-          "Fuel efficiency further improves in this scenario. The demand for diesel reaches 19.8 TWh in 2040 and remains constant.",
-          "Fuel efficiency of tractors improves significantly leading to diesel demand at 18.3 TWh in 2040 and remains constant thereafter."
+          "Baseline water productivity. No annual increase across major crops.",
+          "Water productivity improves at 0.25% annually across crops.",
+          "Water productivity improves at 0.50% annually across crops.",
+          "Water productivity improves at 0.75% annually across crops."
         ]
       },
       {
-        "id": 52,
-        "name": "Solar and electric pumps",
+        "id": 61,
+        "name": "Pump technology",
         "levels": {
           "s1": 1,
           "bau": 2,
@@ -296,10 +296,61 @@ export const demandGroups = [
           "saved": 2
         },
         "desc": [
-          "Assumes pessimistic scenario wherein Diesel meets 2%, electricity meets 88% and solar meets 10% of the total irrigation demand (2050).",
-          "Assumes an efficient scenario wherein diesel meets 0%, electricity meets 75% while Solar penetration reaches 25% in 2050.",
-          "An aggressive renewable rich scenario wherein the share of solar rises to 30% and electricity share becomes 70% 2050. Diesel pumps have been phased out.",
-          "A highly optimistic scenario. Solar and electricity meets 50% of the total demand each by 2050. Diesel pumps have been phased out."
+          "Electric pumps meet 87%, solar meets 12%, and diesel meets 1% of pumping demand by 2050.",
+          "Electric pumps meet 75%, solar meets 24%, and diesel meets 1% of pumping demand by 2050.",
+          "Electric pumps meet 63%, solar meets 36%, and diesel meets 1% of pumping demand by 2050.",
+          "Electric pumps meet 51%, solar meets 47%, and diesel meets 1% of pumping demand by 2050 (solar reaches 80% by 2070)."
+        ]
+      },
+      {
+        "id": 62,
+        "name": "Pump efficiency",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
+        },
+        "desc": [
+          "No efficiency improvement. Electric and solar pumps remain at 36%, diesel at 30%.",
+          "Moderate efficiency gain: electric and solar pump efficiency reaches 38.4% by 2050 (40% by 2070); diesel reaches 33% by 2050.",
+          "Aggressive efficiency gain: electric and solar pump efficiency reaches 41.3% by 2050 (45% by 2070); diesel reaches 36% by 2050.",
+          "Maximum efficiency gain: electric and solar pump efficiency reaches 44.3% by 2050 (50% by 2070); diesel reaches 36% by 2050."
+        ]
+      },
+      {
+        "id": 63,
+        "name": "Agricultural fuel mix",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
+        },
+        "desc": [
+          "Tractor fuel share in 2050: Diesel meets 82%, CNG meets 12%, and Electric meets 6%.",
+          "Tractor fuel share in 2050: Diesel meets 70%, CNG meets 18%, and Electric meets 12%.",
+          "Tractor fuel share in 2050: Diesel meets 53%, CNG meets 24%, and Electric meets 24%.",
+          "Tractor fuel share in 2050: Diesel meets 41%, CNG meets 24%, and Electric meets 36% (electric reaches 60% by 2070)."
+        ]
+      },
+      {
+        "id": 64,
+        "name": "Tractor efficiency",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
+        },
+        "desc": [
+          "No annual efficiency improvement in tractor energy consumption.",
+          "0.5% annual improvement in tractor specific energy consumption per hour.",
+          "1.0% annual improvement in tractor specific energy consumption per hour.",
+          "1.5% annual improvement in tractor specific energy consumption per hour."
         ]
       }
     ]
@@ -508,6 +559,23 @@ export const supplyGroups = [
         ]
       },
       {
+        "id": 14,
+        "name": "Concentrated solar power",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
+        },
+        "desc": [
+          "A dismal scenario assumed. Due to high costs, only 1 GW to be operational in the next 5 years. Generation of 9.5 GW by 2047.",
+          "Assumes a slow but consistent growth in capacity addition of CSP. Capacity reaches to 46 GW (2047).",
+          "Assumes that CSP costs come down significantly and that there are no limitations on plant size. Capacity reaches 90 GW (2047).",
+          "Maximum growth in concentrated solar power. Capacity addition exceeds 120 GW by 2047."
+        ]
+      },
+      {
         "id": 18,
         "name": "Rooftop solar",
         "levels": {
@@ -708,6 +776,23 @@ export const supplyGroups = [
           "A moderate reduction in T&D losses are considered as they reach 7% by 2050.",
           "T&D losses reduces to 6.2% in 2050.",
           "The T&D loses are reduced to 5.4% by 2050"
+        ]
+      },
+      {
+        "id": 20,
+        "name": "Cross-border electricity trade",
+        "levels": {
+          "s1": 1,
+          "bau": 2,
+          "s3": 3,
+          "s4": 4,
+          "saved": 2
+        },
+        "desc": [
+          "Assumes that Imports and exports continue to be low. Electricity import rises to 10 GW in 2047. Electricity export rises to 2 GW in 2047.",
+          "Assumes a growth scenario for imports and exports. The import rises to 30 GW and export rises to 4 GW in 2047.",
+          "Assumes aggressive growth in imports from Nepal and Bhutan as they reach 55 GW in 2047. Export rises with completion of phase 1 & 2 of HVDC bipolar line b/w India and Sri Lanka to 6 GW in 2047.",
+          "Heroic expansion of cross-border electricity interconnection and regional power trade across South Asia."
         ]
       },
       {

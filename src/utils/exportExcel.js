@@ -100,7 +100,7 @@ export const exportToExcel = (result) => {
 
   // Combined Summary Sheet Data
   const summaryData = [
-    ["Madhya Pradesh State Energy Calculator - Full Data Export"],
+    ["Maharashtra State Energy Calculator - Full Data Export"],
     [],
     ...energyDemandRows,
     [],
@@ -134,6 +134,6 @@ export const exportToExcel = (result) => {
   addSheet(totalEmissionsRows, "Total Emissions");
   addSheet(perCapitaEmissionsRows, "Per Capita Emissions");
 
-  XLSX.writeFile(wb, "Madhya_Pradesh_State_Energy_Pathways_Data.xlsx");
+  XLSX.writeFile(wb, "Maharashtra_State_Energy_Pathways_Data.xlsx");
 };
 
