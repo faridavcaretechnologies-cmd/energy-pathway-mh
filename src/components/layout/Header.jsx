@@ -16,14 +16,6 @@ const Header = ({ activeTab, onTabChange, onToggleSidebar, onReset, changedCount
         <p className="truncate text-[11px] font-bold text-[#6B7681] lg:text-[12px]">State Energy Calculator</p>
       </div>
     </div>
-    <a
-      href="https://energy-pathways-admin-mh.vercel.app/login"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="location_tag hidden sm:flex hover:text-[#00557f] transition-colors"
-    >
-      Admin Panel
-    </a>
     <nav className="header_tabs mx-auto">
       {tabs.map((tab) => (
         <button key={tab.id} type="button" onClick={() => onTabChange(tab.id)} className={`tab_button ${activeTab === tab.id ? "tab_button_active" : ""}`}>
@@ -40,6 +32,14 @@ const Header = ({ activeTab, onTabChange, onToggleSidebar, onReset, changedCount
       <DownloadIcon />
       Download Excel
     </button>
+    <a
+      href="https://energy-pathways-admin-mh.vercel.app/login"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="location_tag hidden xl:flex hover:text-[#00557f] transition-colors"
+    >
+      Admin Panel
+    </a>
     <button type="button" className="outline_button hidden items-center gap-[6px] md:flex" onClick={onReset} disabled={!changedCount}>
       <ResetIcon />
       Reset to BAU
