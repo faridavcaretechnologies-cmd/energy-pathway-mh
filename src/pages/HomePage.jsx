@@ -14,7 +14,7 @@ const API_URL = "/api/energy-demand";
 const SCENARIO_LEVEL_NUM = { s1: 1, bau: 2, s3: 3, s4: 4 };
 const DEBOUNCE_MS = 300;
 const TIMEOUT_MS = 20000;
-const BAU_LEVELS = levelsFor("bau");
+export const BAU_LEVELS = levelsFor("bau");
 
 const isDesktop = () => typeof window !== "undefined" && window.innerWidth >= 1024;
 
@@ -114,7 +114,7 @@ const makeEmptyResult = () => {
 };
 
 // Put the API's yearly rows into the shape the charts use. If no data, return 0 for all fields.
-const parseApiResponse = (api) => {
+export const parseApiResponse = (api) => {
   const empty = makeEmptyResult();
   if (!api) return empty;
   const rawRows = Array.isArray(api.data) ? api.data : (Array.isArray(api.series) ? api.series : null);
@@ -276,7 +276,7 @@ const parseApiResponse = (api) => {
   };
 };
 
-const callApi = async (levels, gdpCase, signal) => {
+export const callApi = async (levels, gdpCase, signal) => {
   const body = buildBody(levels, gdpCase);
   console.log("[API] request energy-demand", body);
   let res = await fetch(API_URL, {

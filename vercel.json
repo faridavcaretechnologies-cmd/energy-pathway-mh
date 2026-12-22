@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/test-graph",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/test-graph/",
+      "destination": "/index.html"
+    }
+  ]
+}
