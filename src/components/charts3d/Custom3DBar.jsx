@@ -280,7 +280,6 @@ const Custom3DBar = ({
   const [hidden, setHidden] = useState(false);
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const [selectedIndex, setSelectedIndex] = useState(null);
-  const [sectorDetail, setSectorDetail] = useState("");
   const [chartWidth, setChartWidth] = useState(900);
 
   const weights = useExpansionWeights(years.length, sectorSeries ? selectedIndex : null, reducedMotion);
@@ -324,7 +323,7 @@ const Custom3DBar = ({
     : (isCompact ? 34 : chartWidth < 800 ? 52 : 76);
 
   return (
-    <div className="w-full">
+    <div className="w-full" onKeyDown={event => { if (event.key === "Escape") setSelectedIndex(null); }} onMouseLeave={() => { setSelectedIndex(null); setHoveredIndex(null);  }}>
       <div
         className="w-full"
         style={{ height: `${isCompact ? Math.min(height, 290) : height}px` }}
@@ -367,8 +366,9 @@ const Custom3DBar = ({
               </filter>
             </defs>
 
-            <CartesianGrid {...GRID_STYLE} />
+            {!expanding && <CartesianGrid {...GRID_STYLE} />}
             <XAxis
+              hide={expanding}
               dataKey="year"
               tick={sectorSeries ? ({ y, payload }) => {
                 const i = years.indexOf(Number(payload.value));
@@ -379,6 +379,7 @@ const Custom3DBar = ({
               dy={6}
             />
             <YAxis
+              hide={expanding}
               domain={[minVal < 0 ? minVal * 1.15 : 0, hasData ? yUpper : 100]}
               tick={{ ...AXIS_STYLE.yTick, fontSize: isCompact ? 10.5 : 12 }}
               tickLine={false}
@@ -428,18 +429,18 @@ const Custom3DBar = ({
                 const barWidth = shapeProps.width * Math.min(1, slot.width / baseSlot);
                 const barProps = sectorSeries ? { ...shapeProps, x: slot.center - barWidth / 2, width: barWidth } : shapeProps;
                 return <g>
-                  <g opacity={1 - slot.progress} style={{ pointerEvents: slot.progress > 0.5 ? "none" : "auto" }}>
+                  <g opacity={sectorSeries && selectedIndex !== null ? 0 : 1 - slot.progress} style={{ transition: "opacity 180ms ease", pointerEvents: sectorSeries && selectedIndex !== null ? "none" : "auto" }}>
                     <Bar3DShape {...barProps} isHovered={hoveredIndex === shapeProps.index} isAnyHovered={hoveredIndex !== null}
-                      ids={ids} glossy={glossy} chartWidth={chartWidth} onEnter={setHoveredIndex} onLeave={() => setHoveredIndex(null)}
+                      ids={ids} glossy={glossy} chartWidth={chartWidth} onEnter={idx => { setHoveredIndex(idx); if (sectorSeries) { setSelectedIndex(idx);  } }} onLeave={() => setHoveredIndex(null)}
                       onSelect={idx => {
                         setSelectedIndex(idx);
-                        setSectorDetail(`${years[idx]} sector breakdown. Hover or tap a pie slice for its value.`);
+
                         onBarSelect?.(years[idx]);
                       }} />
                   </g>
-                  {sectorSeries && slot.progress > 0.001 && <g opacity={slot.progress}>
-                    <InlineSectorPie {...shapeProps} x={slot.center - Math.min(270, slot.width * 0.74) / 2} width={Math.min(270, slot.width * 0.74)}
-                      series={sectorSeries} index={shapeProps.index} year={years[shapeProps.index]} onDetail={setSectorDetail} />
+                  {sectorSeries && slot.progress > 0.001 && <g opacity={slot.progress} style={{ transformOrigin: `${plotLeft + plotWidth / 2}px ${shapeProps.y + shapeProps.height}px`, transform: `scale(${0.6 + slot.progress * 0.4})` }}>
+                    <InlineSectorPie {...shapeProps} x={plotLeft + plotWidth / 2 - Math.min(310, plotWidth * 0.65) / 2} width={Math.min(310, plotWidth * 0.65)}
+                      series={sectorSeries} index={shapeProps.index} year={years[shapeProps.index]} />
                   </g>}
                 </g>;
               }}
@@ -448,10 +449,6 @@ const Custom3DBar = ({
         </ResponsiveContainer>
       </div>
 
-      {sectorSeries && selectedIndex !== null && <div className="flex flex-wrap items-center justify-center gap-3 px-3 py-2 text-xs text-[#10284B]">
-        <p role="status">{sectorDetail}</p>
-        <button type="button" className="rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold hover:bg-slate-50" onClick={() => { setSelectedIndex(null); setSectorDetail(""); }}>Back to bars</button>
-      </div>}
       <ChartLegend
         items={[
           {

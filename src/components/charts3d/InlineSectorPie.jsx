@@ -4,7 +4,7 @@ import { getSectorPalette, usePrefersReducedMotion } from "./chartColorUtils";
 import { DEMAND_SECTOR_ORDER } from "./chartTheme";
 import { formatNumber } from "../../utils/format";
 
-export default function InlineSectorPie({ x, y, width, height, series, index, year, onDetail }) {
+export default function InlineSectorPie({ x, y, width, height, series, index, year }) {
   const id = useId().replace(/:/g, "");
   const reducedMotion = usePrefersReducedMotion();
   const [active, setActive] = useState(null);
@@ -19,7 +19,6 @@ export default function InlineSectorPie({ x, y, width, height, series, index, ye
     const px = event.clientX || bounds.left + bounds.width / 2;
     const py = event.clientY || bounds.top;
     setActive({ ...row, left: Math.max(8, Math.min(px + 16, window.innerWidth - 268)), top: Math.max(8, Math.min(py - 110, window.innerHeight - 120)) });
-    onDetail(`${year}: ${row.name}: ${formatNumber(row.value, 2)} TWh`);
   };
   const keys = Object.keys(series || {});
   const order = [...keys.filter(k => !DEMAND_SECTOR_ORDER.includes(k)), ...DEMAND_SECTOR_ORDER.filter(k => keys.includes(k))];
@@ -63,7 +62,11 @@ export default function InlineSectorPie({ x, y, width, height, series, index, ye
           if (event.key === "Escape") setActive(null);
         }} style={sliceStyle(row)} />;
     })}
-    <text x={cx} y={cy-ry-12} textAnchor="middle" fill="#10284B" fontSize={12} fontWeight={700}>{formatNumber(total, 0)}</text>
+    <g pointerEvents="none">
+      <rect x={cx-58} y={cy-ry-46} width={116} height={26} rx={13} fill="#E0F2FE" />
+      <text x={cx} y={cy-ry-28} textAnchor="middle" fill="#075985" fontSize={14} fontWeight={800}>Year {year}</text>
+      <text x={cx} y={cy-ry-7} textAnchor="middle" fill="#10284B" fontSize={12} fontWeight={700}>{formatNumber(total, 0)} TWh</text>
+    </g>
   </g>
     {active && createPortal(
       <div className="sector-pie-tooltip" role="tooltip" style={{ left: active.left, top: active.top }}>

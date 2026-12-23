@@ -11,10 +11,12 @@ export default function ChartInfo({ title, subtitle, unit, text }) {
   const tooltip = useRef(null);
   const id = useId();
   const name = String(title).toLowerCase();
-  const description = text || (name.includes("demand") ? DEMAND_INFO
+  const content = text || (name.includes("demand") ? DEMAND_INFO
     : name.includes("primary energy supply") ? SUPPLY_INFO
-    : name === "per capita emissions" || name === "emissions per person" ? "Greenhouse gas emissions per person, measured in tCO₂e / person."
-    : subtitle || `${title}${unit ? ` (${unit})` : ""}`);
+    : name === "per capita emissions" || name === "emissions per person" ? "Greenhouse gas emissions per person"
+    : subtitle || title);
+  const description = `${String(content).replace(/[.\s]+$/, "")}.${unit ? ` Measured in ${unit}.` : ""}`;
+
 
   useLayoutEffect(() => {
     if (!open) return;

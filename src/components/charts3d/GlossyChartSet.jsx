@@ -29,17 +29,17 @@ const cardProps = (kind = "bolt") => ({
 export default function GlossyChartSet({ result, electricityBySector }) {
   return (
     <>
-      <ChartCard {...cardProps("bar")} className="glossy-chart" title="Total Energy Demand" subtitle="Projected Energy Demand (Maharashtra)" unit="TWh / year">
+      <ChartCard {...cardProps("bar")} className="glossy-chart col-span-12" title="Total Energy Demand" subtitle="Projected Energy Demand (Maharashtra)" unit="TWh / year">
         <p className="mb-1 px-2 text-xs text-slate-500">Click or tap a bar to view that year’s sector breakdown.</p>
         <Custom3DBar glossy series={result.demandTotal} years={YEARS} height={410} sectorSeries={result.demand} />
       </ChartCard>
-      <ChartCard {...cardProps("leaf")} className="glossy-chart" title="Per Capita Emissions" unit="tCO₂e / person">
+      <ChartCard {...cardProps("leaf")} className="glossy-chart col-span-12" title="Per Capita Emissions" unit="tCO₂e / person">
         <GradientLineChart glossy series={result.emissionsPerPerson} years={YEARS} height={410} />
       </ChartCard>
-      <ChartCard {...cardProps()} className="glossy-chart" title="Energy Demand by Sector" unit="TWh / year">
+      <ChartCard {...cardProps()} className="glossy-chart col-span-12 lg:col-span-6" title="Energy Demand by Sector" unit="TWh / year">
         <Custom3DStackedArea glossy series={result.demand} years={YEARS} sectorOrder={DEMAND_SECTOR_ORDER} height={410} />
       </ChartCard>
-      <ChartCard className="glossy-chart" accentColor="#84CC36" title="Electricity Demand by Sector" unit="TWh / year">
+      <ChartCard className="glossy-chart col-span-12 lg:col-span-6" accentColor="#84CC36" title="Electricity Demand by Sector" unit="TWh / year">
         <Custom3DStackedArea glossy yAxisLabel="Electricity Demand (TWh)" series={electricityBySector} years={YEARS} sectorOrder={ELECTRICITY_SECTOR_ORDER} height={410} />
       </ChartCard>
     </>
