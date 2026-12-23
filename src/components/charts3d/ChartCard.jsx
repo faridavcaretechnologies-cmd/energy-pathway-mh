@@ -1,9 +1,11 @@
 import { CHART_THEME } from "./chartTheme";
+import ChartInfo from "../common/ChartInfo";
 
 const ChartCard = ({
   title,
   subtitle,
   unit,
+  info,
   accentColor,
   icon,
   wide = false,
@@ -22,7 +24,7 @@ const ChartCard = ({
       fontFamily: CHART_THEME.fontFamily
     }}
   >
-    <div className="flex items-start justify-between gap-3 px-4 pt-4 lg:px-6 lg:pt-5">
+    <div className="chart-card-header flex items-start justify-between gap-3 px-4 pt-4 lg:px-6 lg:pt-5">
       <div className="flex min-w-0 items-center gap-2.5">
         {icon && (
           <div
@@ -44,10 +46,11 @@ const ChartCard = ({
         )}
         <div className="min-w-0">
           <h2
-            className="text-[15px] font-bold leading-[1.25] tracking-[-0.01em] lg:text-[18px]"
+            className="flex items-center gap-1 text-[15px] font-bold leading-[1.25] tracking-[-0.01em] lg:text-[18px]"
             style={{ color: CHART_THEME.textPrimary }}
           >
-            {title}
+            <span>{title}</span>
+            <ChartInfo title={title} subtitle={subtitle} unit={unit} text={info} />
           </h2>
           {subtitle && (
             <p

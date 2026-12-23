@@ -78,6 +78,21 @@ const useAnimatedAreaRows = (targetRows, keys, reducedMotion) => {
   return displayRows;
 };
 
+
+// Round the slab outline itself, including its exposed end corners.
+const roundedBand = (top, bottom) => {
+  const points = [...top, ...bottom.slice().reverse()];
+  const corners = points.map((p, i) => {
+    const a = points[(i + points.length - 1) % points.length];
+    const b = points[(i + 1) % points.length];
+    const da = Math.hypot(a.x-p.x, a.y-p.y);
+    const db = Math.hypot(b.x-p.x, b.y-p.y);
+    const r = Math.min(7, da / 3, db / 3);
+    return { p, a: { x:p.x+(a.x-p.x)*r/(da||1), y:p.y+(a.y-p.y)*r/(da||1) }, b: { x:p.x+(b.x-p.x)*r/(db||1), y:p.y+(b.y-p.y)*r/(db||1) } };
+  });
+  return corners.map(({p,a,b},i) => `${i ? 'L' : 'M'} ${a.x} ${a.y} Q ${p.x} ${p.y} ${b.x} ${b.y}`).join(' ')+' Z';
+};
+
 const StackedArea3DLayer = ({
   xAxisMap,
   yAxisMap,
@@ -90,7 +105,8 @@ const StackedArea3DLayer = ({
   hoveredKey,
   onHover,
   onLeave,
-  chartWidth
+  chartWidth,
+  glossy
 }) => {
   if (!xAxisMap || !yAxisMap || !offset || !rows.length) return null;
   const xAxis = Object.values(xAxisMap)[0];
@@ -208,7 +224,7 @@ const StackedArea3DLayer = ({
           {/* Soft ground shadow beneath chart */}
           <path
             d={groundShadowPath}
-            fill="rgba(16, 40, 75, 0.11)"
+            fill={glossy ? "rgba(16, 40, 75, 0.38)" : "rgba(16, 40, 75, 0.11)"}
             filter={`url(#${ids.shadow})`}
             style={{ pointerEvents: "none" }}
           />
@@ -292,7 +308,7 @@ const StackedArea3DLayer = ({
             const pal = getSectorPalette(layer.key);
             const isHovered = hoveredKey === layer.key;
             const isOtherHovered = hoveredKey !== null && !isHovered;
-            const bandPath = buildMonotoneBandPath(layer.topPts, layer.bottomPts);
+            const bandPath = glossy ? roundedBand(layer.topPts, layer.bottomPts) : buildMonotoneBandPath(layer.topPts, layer.bottomPts);
             const topCurvePath = buildMonotoneLinePath(layer.topPts);
             const topLast = layer.topPts[lastIdx];
             const botLast = layer.bottomPts[lastIdx];
@@ -310,6 +326,8 @@ const StackedArea3DLayer = ({
                   transition: "opacity 220ms ease, filter 220ms ease"
                 }}
               >
+                {glossy && <defs><clipPath id={`${ids.front[layer.keyIdx]}_round`}><path d={bandPath} /></clipPath></defs>}
+                <g clipPath={glossy ? `url(#${ids.front[layer.keyIdx]}_round)` : undefined}>
                 {/* Main continuous layer body */}
                 <path
                   d={bandPath}
@@ -321,7 +339,7 @@ const StackedArea3DLayer = ({
                   d={topCurvePath}
                   fill="none"
                   stroke={pal.top}
-                  strokeWidth={isTop ? 3.5 : 3}
+                  strokeWidth={glossy ? 5 : isTop ? 3.5 : 3}
                   strokeOpacity={0.62}
                   clipPath={`url(#${ids.clip})`}
                   style={{ pointerEvents: "none" }}
@@ -332,7 +350,7 @@ const StackedArea3DLayer = ({
                   d={topCurvePath}
                   fill="none"
                   stroke={isHovered ? "#FFFFFF" : pal.highlight}
-                  strokeWidth={isHovered ? 2 : 1.25}
+                  strokeWidth={glossy ? 2.5 : isHovered ? 2 : 1.25}
                   strokeOpacity={0.92}
                   style={{ pointerEvents: "none" }}
                 />
@@ -349,6 +367,7 @@ const StackedArea3DLayer = ({
                   />
                 )}
 
+                </g>
                 {/* Vertical crease highlight at right extrusion edge */}
                 {botLast.y - topLast.y > 2 && (
                   <line
@@ -409,7 +428,8 @@ const Custom3DStackedArea = ({
   unit = "TWh",
   yAxisLabel = "Energy Demand (TWh)",
   sectorOrder = DEMAND_SECTOR_ORDER,
-  height = 350
+  height = 350,
+  glossy = false
 }) => {
   const reactId = useId();
   const baseId = useMemo(() => `area3d_${sanitizeId(reactId)}`, [reactId]);
@@ -526,7 +546,8 @@ const Custom3DStackedArea = ({
                 return (
                   <Fragment key={key}>
                     <linearGradient id={ids.front[idx]} x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={pal.frontTop} />
+                      <stop offset="0%" stopColor={glossy ? pal.topLight : pal.frontTop} />
+                      {glossy && <stop offset="12%" stopColor={pal.frontTop} />}
                       <stop offset="45%" stopColor={pal.front} />
                       <stop offset="100%" stopColor={pal.frontBottom} />
                     </linearGradient>
@@ -543,7 +564,7 @@ const Custom3DStackedArea = ({
                 );
               })}
               <filter id={ids.shadow} x="-15%" y="-80%" width="130%" height="300%">
-                <feGaussianBlur stdDeviation="3.5" />
+                <feGaussianBlur stdDeviation={glossy ? 6 : 3.5} />
               </filter>
               <filter id={ids.pillShadow} x="-25%" y="-35%" width="150%" height="185%">
                 <feDropShadow
@@ -639,6 +660,7 @@ const Custom3DStackedArea = ({
                   onHover={setHoveredKey}
                   onLeave={() => setHoveredKey(null)}
                   chartWidth={chartWidth}
+                  glossy={glossy}
                 />
               }
             />

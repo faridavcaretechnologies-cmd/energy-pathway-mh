@@ -1,3 +1,5 @@
+import InlineSectorPie from "./InlineSectorPie";
+import GlossyPrism from "./GlossyPrism";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   Bar,
@@ -74,6 +76,29 @@ const useAnimatedBarRows = (targetRows, reducedMotion) => {
   return displayRows;
 };
 
+// Animate slot weights so every bar, pie and year label moves together.
+const useExpansionWeights = (count, selected, reducedMotion) => {
+  const [weights, setWeights] = useState(() => Array(count).fill(1));
+  const current = useRef(weights);
+  useEffect(() => {
+    const from = current.current;
+    const target = Array.from({ length: count }, (_, i) => i === selected ? 3.8 : 1);
+    let frame;
+    const start = performance.now();
+    const tick = now => {
+      const t = reducedMotion ? 1 : Math.min(1, (now - start) / 650);
+      const ease = t * t * (3 - 2 * t);
+      const next = target.map((value, i) => (from[i] || 1) + (value - (from[i] || 1)) * ease);
+      current.current = next;
+      setWeights(next);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [count, selected, reducedMotion]);
+  return weights;
+};
+
 const Bar3DShape = ({
   x,
   y,
@@ -85,6 +110,7 @@ const Bar3DShape = ({
   isAnyHovered,
   ids,
   chartWidth,
+  glossy,
   onEnter,
   onLeave,
   onSelect
@@ -109,7 +135,7 @@ const Bar3DShape = ({
   const bottomY = topY + barH;
   const { dx, dy } = getBarExtrusion(width, chartWidth);
   const frontX = x - dx * 0.25;
-  const radius = Math.min(4.5, width * 0.12, barH * 0.25);
+  const radius = Math.min(glossy ? 9 : 4.5, width * 0.12, barH * 0.25);
 
   const frontPath = buildRoundedRectPath(frontX, topY, width, barH, radius);
   const topPath = buildTopFacePath(frontX, topY, width, dx, dy, Math.min(3.5, radius));
@@ -137,7 +163,16 @@ const Bar3DShape = ({
     <g
       onMouseEnter={() => onEnter(index)}
       onMouseLeave={onLeave}
-      onClick={() => onSelect(index)}
+      role="button"
+      tabIndex={0}
+      aria-label={`${payload.year}: ${formatNumber(rawVal, 0)} TWh. View sector breakdown.`}
+      onClick={(event) => { event.currentTarget.focus(); onSelect(index); }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onSelect(index);
+        }
+      }}
       style={{
         cursor: "pointer",
         opacity,
@@ -153,6 +188,7 @@ const Bar3DShape = ({
         />
       )}
 
+      {glossy ? <GlossyPrism x={frontX} y={topY} width={width} height={barH} dx={dx * 1.45} dy={dy * 1.5} palette={TOTAL_DEMAND_THEME} /> : <>
       <path
         d={sidePath}
         fill={`url(#${ids.side})`}
@@ -204,6 +240,8 @@ const Bar3DShape = ({
         style={{ pointerEvents: "none" }}
       />
 
+      </>}
+
       <ChartBareValueLabel
         x={labelX}
         y={labelY}
@@ -221,7 +259,10 @@ const Custom3DBar = ({
   name = "Total Energy Demand",
   unit = "TWh",
   yAxisLabel = "Energy Demand (TWh)",
-  height = 370
+  height = 370,
+  glossy = false,
+  onBarSelect,
+  sectorSeries
 }) => {
   const reactId = useId();
   const baseId = useMemo(() => `bar3d_${sanitizeId(reactId)}`, [reactId]);
@@ -239,7 +280,19 @@ const Custom3DBar = ({
   const [hidden, setHidden] = useState(false);
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const [selectedIndex, setSelectedIndex] = useState(null);
+  const [sectorDetail, setSectorDetail] = useState("");
   const [chartWidth, setChartWidth] = useState(900);
+
+  const weights = useExpansionWeights(years.length, sectorSeries ? selectedIndex : null, reducedMotion);
+  const plotLeft = chartWidth < 520 ? 42 : 70;
+  const plotWidth = Math.max(1, chartWidth - plotLeft - (chartWidth < 520 ? 18 : 30));
+  const weightTotal = weights.reduce((sum, value) => sum + value, 0);
+  const slots = weights.map((weight, i) => ({
+    width: plotWidth * weight / weightTotal,
+    center: plotLeft + plotWidth * (weights.slice(0, i).reduce((sum, value) => sum + value, 0) + weight / 2) / weightTotal,
+    progress: Math.max(0, Math.min(1, (weight - 1) / 2.8))
+  }));
+  const expanding = weights.some(weight => weight > 1.001);
 
   const targetRows = useMemo(
     () =>
@@ -266,7 +319,9 @@ const Custom3DBar = ({
   const yUpper = useMemo(() => computeNiceUpperBound(maxVal, 1.24), [maxVal]);
   const hasData = targetRows.some((r) => r.total !== 0);
   const isCompact = chartWidth < 520;
-  const maxBarSize = isCompact ? 34 : chartWidth < 800 ? 52 : 76;
+  const maxBarSize = glossy
+    ? (isCompact ? 40 : chartWidth < 800 ? 72 : 106)
+    : (isCompact ? 34 : chartWidth < 800 ? 52 : 76);
 
   return (
     <div className="w-full">
@@ -315,7 +370,10 @@ const Custom3DBar = ({
             <CartesianGrid {...GRID_STYLE} />
             <XAxis
               dataKey="year"
-              tick={{ ...AXIS_STYLE.tick, fontSize: isCompact ? 11 : 12.5 }}
+              tick={sectorSeries ? ({ y, payload }) => {
+                const i = years.indexOf(Number(payload.value));
+                return <text x={slots[i]?.center} y={y + 16} textAnchor="middle" fill="#10284B" fontSize={isCompact ? 10 : 12.5}>{payload.value}</text>;
+              } : { ...AXIS_STYLE.tick, fontSize: isCompact ? 11 : 12.5 }}
               tickLine={false}
               axisLine={AXIS_STYLE.axisLine}
               dy={6}
@@ -345,7 +403,7 @@ const Custom3DBar = ({
                     }
               }
             />
-            <Tooltip
+            {!expanding && <Tooltip
               cursor={{ fill: "rgba(7, 139, 229, 0.05)" }}
               content={
                 <ChartTooltip
@@ -356,6 +414,7 @@ const Custom3DBar = ({
                 />
               }
             />
+            }
             <Bar
               dataKey="total"
               name={name}
@@ -363,28 +422,36 @@ const Custom3DBar = ({
               maxBarSize={maxBarSize}
               fill={TOTAL_DEMAND_THEME.front}
               isAnimationActive={false}
-              shape={(shapeProps) => (
-                <Bar3DShape
-                  {...shapeProps}
-                  isHovered={
-                    hoveredIndex === shapeProps.index ||
-                    selectedIndex === shapeProps.index
-                  }
-                  isAnyHovered={hoveredIndex !== null}
-                  ids={ids}
-                  chartWidth={chartWidth}
-                  onEnter={setHoveredIndex}
-                  onLeave={() => setHoveredIndex(null)}
-                  onSelect={(idx) =>
-                    setSelectedIndex((prev) => (prev === idx ? null : idx))
-                  }
-                />
-              )}
+              shape={(shapeProps) => {
+                const slot = slots[shapeProps.index];
+                const baseSlot = plotWidth / years.length;
+                const barWidth = shapeProps.width * Math.min(1, slot.width / baseSlot);
+                const barProps = sectorSeries ? { ...shapeProps, x: slot.center - barWidth / 2, width: barWidth } : shapeProps;
+                return <g>
+                  <g opacity={1 - slot.progress} style={{ pointerEvents: slot.progress > 0.5 ? "none" : "auto" }}>
+                    <Bar3DShape {...barProps} isHovered={hoveredIndex === shapeProps.index} isAnyHovered={hoveredIndex !== null}
+                      ids={ids} glossy={glossy} chartWidth={chartWidth} onEnter={setHoveredIndex} onLeave={() => setHoveredIndex(null)}
+                      onSelect={idx => {
+                        setSelectedIndex(idx);
+                        setSectorDetail(`${years[idx]} sector breakdown. Hover or tap a pie slice for its value.`);
+                        onBarSelect?.(years[idx]);
+                      }} />
+                  </g>
+                  {sectorSeries && slot.progress > 0.001 && <g opacity={slot.progress}>
+                    <InlineSectorPie {...shapeProps} x={slot.center - Math.min(270, slot.width * 0.74) / 2} width={Math.min(270, slot.width * 0.74)}
+                      series={sectorSeries} index={shapeProps.index} year={years[shapeProps.index]} onDetail={setSectorDetail} />
+                  </g>}
+                </g>;
+              }}
             />
           </BarChart>
         </ResponsiveContainer>
       </div>
 
+      {sectorSeries && selectedIndex !== null && <div className="flex flex-wrap items-center justify-center gap-3 px-3 py-2 text-xs text-[#10284B]">
+        <p role="status">{sectorDetail}</p>
+        <button type="button" className="rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold hover:bg-slate-50" onClick={() => { setSelectedIndex(null); setSectorDetail(""); }}>Back to bars</button>
+      </div>}
       <ChartLegend
         items={[
           {

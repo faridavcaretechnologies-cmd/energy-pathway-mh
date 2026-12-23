@@ -1,18 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Sidebar from "../components/layout/Sidebar";
 import { BoltIcon, MenuIcon, ResetIcon } from "../components/common/Icons";
-import ChartCard from "../components/charts3d/ChartCard";
-import Custom3DBar from "../components/charts3d/Custom3DBar";
-import Custom3DStackedBar from "../components/charts3d/Custom3DStackedBar";
-import Custom3DStackedArea from "../components/charts3d/Custom3DStackedArea";
-import GradientLineChart from "../components/charts3d/GradientLineChart";
-import {
-  DEMAND_SECTOR_ORDER,
-  ELECTRICITY_SECTOR_ORDER
-} from "../components/charts3d/chartTheme";
+import GlossyChartSet from "../components/charts3d/GlossyChartSet";
 import { allLevers, levelsFor } from "../data/levers";
 import { matchScenario } from "../data/model";
-import { YEARS } from "../data/baseData";
 import { callApi, parseApiResponse } from "./HomePage";
 
 const DEBOUNCE_MS = 300;
@@ -26,38 +17,6 @@ const statusStyles = {
   ok: { dot: "#16A34A", bg: "#F0FDF4", border: "#BBF7D0" },
   error: { dot: "#DC2626", bg: "#FEF2F2", border: "#FECACA" }
 };
-
-// Compact header icons matching reference aesthetic at dashboard scale
-const BarMiniIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-    <rect x="2" y="10" width="3.5" height="6" rx="1" fill="currentColor" />
-    <rect x="7.25" y="6.5" width="3.5" height="9.5" rx="1" fill="currentColor" />
-    <rect x="12.5" y="2.5" width="3.5" height="13.5" rx="1" fill="currentColor" />
-  </svg>
-);
-
-const BoltMiniIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
-  </svg>
-);
-
-const LeafMiniIcon = () => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-  </svg>
-);
 
 const TestGraphPage = () => {
   const [sidebarOpen, setSidebarOpen] = useState(isDesktop);
@@ -140,8 +99,8 @@ const TestGraphPage = () => {
       : `API error: ${error}. Showing 0 values.`;
 
   return (
-    <div className="min-h-screen bg-[#F4F6F8]">
-      <header className="app_header">
+    <div className="test-dashboard min-h-screen bg-[#F4F6F8] lg:[&_.sidebar]:top-[112px]">
+      <header className="app_header !gap-2 !px-2.5 sm:!gap-3 sm:!px-3.5 lg:!h-[112px] lg:!px-5">
         <button
           type="button"
           className="icon_button"
@@ -154,7 +113,7 @@ const TestGraphPage = () => {
           <span className="header_logo">
             <BoltIcon />
           </span>
-          <div className="hidden min-w-0 sm:block">
+          <div className="hidden min-w-0 sm:block lg:hidden xl:block">
             <p className="truncate text-[14px] font-bold leading-[1.2] text-[#222222] lg:text-[16px]">
               Maharashtra
             </p>
@@ -163,8 +122,12 @@ const TestGraphPage = () => {
             </p>
           </div>
         </div>
-        <div className="ml-auto flex items-center gap-2">
-          <span className="location_tag hidden sm:flex">2.5D Chart Preview</span>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5 lg:absolute lg:left-1/2 lg:ml-0 lg:-translate-x-1/2 lg:gap-3" aria-label="Dashboard partners">
+          <img className="h-[38px] w-[30px] object-contain sm:h-11 sm:w-[38px] lg:h-[100px] lg:w-[92px]" src="/partners/mp_logo.png" alt="Government of Madhya Pradesh" width="362" height="393" />
+          <img className="h-[38px] w-[30px] object-contain sm:h-11 sm:w-[38px] lg:h-[100px] lg:w-[92px]" src="/partners/mp_logo2.png" alt="Project partner" width="576" height="576" />
+          <img className="h-[42px] w-[124px] object-contain sm:h-12 sm:w-[155px] lg:h-[104px] lg:w-[310px]" src="/partners/mp_logo3.jpeg" alt="Supported by the German Federal Government and International Climate Initiative (IKI)" width="1600" height="541" />
+        </div>
+        <div className="ml-auto hidden items-center gap-2 lg:flex">
           <button
             type="button"
             className="outline_button hidden items-center gap-[6px] md:flex"
@@ -191,7 +154,7 @@ const TestGraphPage = () => {
         onClose={() => setSidebarOpen(false)}
       />
 
-      <main className={`main_content ${sidebarOpen ? "lg:pl-[360px]" : ""}`}>
+      <main className={`main_content lg:!min-h-[calc(100vh-112px)] ${sidebarOpen ? "lg:pl-[360px]" : ""}`}>
         <div
           className="mb-[14px] flex items-center gap-[8px] rounded-[8px] border px-[12px] py-[8px] text-[13px] text-[#10284B]"
           style={{ background: style.bg, borderColor: style.border }}
@@ -207,91 +170,15 @@ const TestGraphPage = () => {
         </div>
 
         <div
-          className={`mx-auto grid max-w-[1280px] grid-cols-1 gap-5 transition-opacity duration-200 ${
+          className={`grid w-full grid-cols-1 gap-5 transition-opacity duration-200 ${
             status === "loading" ? "opacity-65" : ""
           }`}
         >
-          {/* Chart 1 — Total Energy Demand (single-colour 3D column chart) */}
-          <ChartCard
-            title="Total Energy Demand"
-            subtitle="Projected Energy Demand (Maharashtra)"
-            unit="TWh / year"
-            icon={{
-              bg: "#E0F2FE",
-              color: "#078BE5",
-              node: <BarMiniIcon />
-            }}
-          >
-            <Custom3DBar
-              series={result.demandTotal}
-              years={YEARS}
-              name="Total Energy Demand"
-              unit="TWh"
-              yAxisLabel="Energy Demand (TWh)"
-              height={370}
-            />
-          </ChartCard>
-
-          {/* Chart 2 — Electricity Demand by Sector (3D stacked column chart) */}
-          <ChartCard
-            title="Electricity Demand by Sector"
-            unit="TWh / year"
-            accentColor="#84CC36"
-          >
-            <Custom3DStackedBar
-              series={electricityBySector}
-              years={YEARS}
-              unit="TWh"
-              yAxisLabel="Electricity Demand (TWh)"
-              sectorOrder={ELECTRICITY_SECTOR_ORDER}
-              height={370}
-            />
-          </ChartCard>
-
-          {/* Chart 3 — Energy Demand by Sector (continuous 3D-style stacked area chart) */}
-          <ChartCard
-            title="Energy Demand by Sector"
-            unit="TWh / year"
-            accentColor="#0891B2"
-            icon={{
-              bg: "#16A34A",
-              color: "#FFFFFF",
-              node: <BoltMiniIcon />
-            }}
-          >
-            <Custom3DStackedArea
-              series={result.demand}
-              years={YEARS}
-              unit="TWh"
-              yAxisLabel="Energy Demand (TWh)"
-              sectorOrder={DEMAND_SECTOR_ORDER}
-              height={370}
-            />
-          </ChartCard>
-
-          {/* Chart 4 — Per Capita Emissions (smooth blue gradient line chart) */}
-          <ChartCard
-            title="Per Capita Emissions"
-            unit="tCO₂e / person"
-            accentColor="#0891B2"
-            icon={{
-              bg: "#16A34A",
-              color: "#FFFFFF",
-              node: <LeafMiniIcon />
-            }}
-          >
-            <GradientLineChart
-              series={result.emissionsPerPerson}
-              years={YEARS}
-              name="Per Capita Emissions"
-              unit="tCO₂e / person"
-              tooltipUnit="tCO₂e"
-              yAxisLabel="Emissions (tCO₂e / person)"
-              digits={2}
-              height={360}
-            />
-          </ChartCard>
+          <GlossyChartSet result={result} electricityBySector={electricityBySector} />
         </div>
+        <footer className="dashboard-footer">
+          <p>This dashboard has been prepared by the Government of Madhya Pradesh and EPCO in technical collaboration with WRI India. Its development was supported by a grant from the International Climate Initiative (IKI) of the German Federal Government.</p>
+        </footer>
       </main>
     </div>
   );

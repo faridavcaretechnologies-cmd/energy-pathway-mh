@@ -81,7 +81,8 @@ const GradientLineChart = ({
   tooltipUnit = "tCO₂e",
   yAxisLabel = "Emissions (tCO₂e / person)",
   digits = 2,
-  height = 360
+  height = 360,
+  glossy = false
 }) => {
   const reactId = useId();
   const baseId = useMemo(() => `gradline_${sanitizeId(reactId)}`, [reactId]);
@@ -230,8 +231,8 @@ const GradientLineChart = ({
           >
             <defs>
               <linearGradient id={ids.fill} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#078BE5" stopOpacity={0.40} />
-                <stop offset="68%" stopColor="#078BE5" stopOpacity={0.14} />
+                <stop offset="0%" stopColor="#078BE5" stopOpacity={glossy ? 0.65 : 0.40} />
+                <stop offset="68%" stopColor="#078BE5" stopOpacity={glossy ? 0.25 : 0.14} />
                 <stop offset="100%" stopColor="#078BE5" stopOpacity={0.02} />
               </linearGradient>
               <filter id={ids.dotShadow} x="-50%" y="-50%" width="200%" height="200%">
@@ -309,7 +310,7 @@ const GradientLineChart = ({
               name={name}
               baseValue={yMin}
               stroke={EMISSIONS_LINE_THEME.line}
-              strokeWidth={3}
+              strokeWidth={glossy ? 5 : 3}
               strokeLinecap="round"
               fill={`url(#${ids.fill})`}
               hide={hidden}

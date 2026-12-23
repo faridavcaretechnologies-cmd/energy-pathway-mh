@@ -1,3 +1,4 @@
+import GlossyPrism from "./GlossyPrism";
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   Bar,
@@ -94,7 +95,8 @@ const Stacked3DBarsLayer = ({
   hoveredKey,
   onHover,
   onLeave,
-  chartWidth
+  chartWidth,
+  glossy
 }) => {
   if (!xAxisMap || !yAxisMap || !offset) return null;
   const xAxis = Object.values(xAxisMap)[0];
@@ -105,7 +107,7 @@ const Stacked3DBarsLayer = ({
   const yScale = yAxis.scale;
   const bandwidth = typeof xScale.bandwidth === "function" ? xScale.bandwidth() : 50;
   const barWidth = Math.min(
-    chartWidth < 460 ? 30 : chartWidth < 760 ? 44 : 58,
+    glossy ? (chartWidth < 460 ? 36 : chartWidth < 760 ? 64 : 94) : (chartWidth < 460 ? 30 : chartWidth < 760 ? 44 : 58),
     Math.max(16, bandwidth * 0.62)
   );
   const { dx, dy } = getBarExtrusion(barWidth, chartWidth);
@@ -136,7 +138,7 @@ const Stacked3DBarsLayer = ({
 
         const stackTopVal = cumulative;
         const stackTopY = yScale(stackTopVal);
-        const cornerR = Math.min(3.5, barWidth * 0.1);
+        const cornerR = Math.min(glossy ? 6 : 3.5, barWidth * 0.1);
 
         // Unified soft ground shadow under the stacked column
         const shadowPath = [
@@ -172,8 +174,8 @@ const Stacked3DBarsLayer = ({
               const isOtherHovered = hoveredKey !== null && !isHovered;
 
               const frontPath = buildSegmentFrontPath(frontX, yTop, barWidth, segH, {
-                roundTop: isTop && segH >= 4,
-                roundBottom: isBottom && segH >= 4,
+                roundTop: (glossy || isTop) && segH >= 4,
+                roundBottom: (glossy || isBottom) && segH >= 4,
                 radius: cornerR
               });
               const sidePath = buildSideFacePath(frontX, yTop, barWidth, segH, dx, dy, {
@@ -197,6 +199,7 @@ const Stacked3DBarsLayer = ({
                     transition: "opacity 200ms ease, filter 200ms ease"
                   }}
                 >
+                  {glossy ? <GlossyPrism x={frontX} y={yTop} width={barWidth} height={segH} dx={dx * 1.45} dy={dy * 1.5} palette={pal} groundShadow={isBottom} /> : <>
                   {/* Right-side face */}
                   <path
                     d={sidePath}
@@ -265,6 +268,7 @@ const Stacked3DBarsLayer = ({
                       style={{ pointerEvents: "none" }}
                     />
                   )}
+                  </>}
                 </g>
               );
             })}
@@ -294,7 +298,8 @@ const Custom3DStackedBar = ({
   unit = "TWh",
   yAxisLabel = "Electricity Demand (TWh)",
   sectorOrder = ELECTRICITY_SECTOR_ORDER,
-  height = 350
+  height = 350,
+  glossy = false
 }) => {
   const reactId = useId();
   const baseId = useMemo(() => `stackbar3d_${sanitizeId(reactId)}`, [reactId]);
@@ -516,6 +521,7 @@ const Custom3DStackedBar = ({
                   onHover={setHoveredKey}
                   onLeave={() => setHoveredKey(null)}
                   chartWidth={chartWidth}
+                  glossy={glossy}
                 />
               }
             />
